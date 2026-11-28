@@ -1,0 +1,1 @@
+{"schemaVersion":1,"date":"2026-09-13","tip":900000,"networks":{"clearnet":[{"host":"8.8.8.8","port":8333,"userAgent":"/Satoshi:30/","startHeight":900000}],"tor":[],"i2p":[]}}

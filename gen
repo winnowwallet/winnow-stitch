@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Writes the part of the harness that follows from Lean/Fuzz.lean's list of targets.
+
+    harness/datatypes.hpp          a data type per target
+    harness/targets/targets.cpp    a stub per target: its bytes, handed to the target's check
+    harness/data/<Type>/seeds/     the target's seeds, and what Lean/Vectors/fuzz keeps for it
+    harness/data/<Type>/tokens.dict  the target's tokens
+    harness/data/global.dict       the length bombs Lean's own mutator splices in
+
+Run it in the project image, after a change to the targets, their seeds or their tokens, and commit the result:
+
+    stitch build --image-only && stitch shell python3 gen
+"""
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent
+HARNESS = PROJECT / "harness"
+VECTORS = Path("/src/Lean/Vectors/fuzz")
+FUZZ = "/opt/winnow/fuzz"
+# Lean/TestKit/Fuzz.lean: `Options.maxInput`, and `bombs`.
+MAX_INPUT = 16384
+BOMBS = [b"\xff", b"\xfd\xff\xff", b"\xfe\xff\xff\xff\xff", b"\xff" * 9]
+# Stub names that C++ or libc already use.
+RENAMED = {"import": "import_bundle"}
+
+
+def type_name(target):
+    return "".join(part.capitalize() for part in target.split("-"))
+
+
+def stub_name(target):
+    return RENAMED.get(target, target.replace("-", "_"))
+
+
+def dict_line(token):
+    return '"' + "".join(f"\\x{byte:02x}" for byte in token) + '"'
+
+
+def numbered(directory):
+    return sorted(directory.glob("*.bin"), key=lambda f: int(f.stem)) if directory.is_dir() else []
+
+
+def main():
+    dump = Path(tempfile.mkdtemp())
+    subprocess.run([FUZZ, "--dump", str(dump)], check=True)
+    targets = sorted(d.name for d in dump.iterdir())
+
+    data = HARNESS / "data"
+    shutil.rmtree(data, ignore_errors=True)
+    data.mkdir(parents=True)
+    (data / "global.dict").write_text("".join(dict_line(b) + "\n" for b in BOMBS))
+    for target in targets:
+        folder = data / type_name(target)
+        (folder / "seeds").mkdir(parents=True)
+        for seed in numbered(dump / target / "seeds"):
+            shutil.copy(seed, folder / "seeds" / f"seed-{seed.name}")
+        for kept in sorted((VECTORS / target).glob("*.bin")) if (VECTORS / target).is_dir() else []:
+            shutil.copy(kept, folder / "seeds" / f"kept-{kept.name}")
+        tokens = [f.read_bytes() for f in numbered(dump / target / "tokens")]
+        if tokens:
+            (folder / "tokens.dict").write_text("".join(dict_line(t) + "\n" for t in tokens if t))
+    shutil.rmtree(dump)
+
+    note = "// Written by ../gen from Lean/Fuzz.lean's targets. Do not edit: change the targets and run it again.\n"
+    (HARNESS / "datatypes.hpp").write_text(
+        note.replace("../gen", "gen") + "#pragma once\n#include <stitch.h>\n\n"
+        + "".join(f"STITCH_DATATYPE({type_name(t)});\n" for t in targets))
+    (HARNESS / "targets").mkdir(exist_ok=True)
+    (HARNESS / "targets" / "targets.cpp").write_text(
+        note.replace("../gen", "../../gen") + '#include "../objects.hpp"\n'
+        + "".join(
+            f"\nvoid {stub_name(t)}(Bytes<{MAX_INPUT}, {type_name(t)}> data) {{\n"
+            f'    winnow_check("{t}", data.data(), data.size());\n'
+            f"}}\nSTITCH_ENDPOINT({stub_name(t)});\n" for t in targets))
+    print(f"gen: {len(targets)} targets")
+
+
+if __name__ == "__main__":
+    main()

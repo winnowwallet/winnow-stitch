@@ -1,0 +1,57 @@
+name: Fuzz
+# Winnow (winnowwallet/winnow-lean, at the revision stitch.toml names) under STITCH++: the Lean built for Linux in
+# Docker with the fuzzer's instrumentation, then ten minutes of fuzzing on a fresh corpus. Any finding fails the
+# run, and the programs that made it are kept.
+#
+# It runs each week, so that a change to the wallet is fuzzed within the week it lands; by hand, with a revision
+# of the wallet to build; and on every change here.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: How long to fuzz
+        default: '600'
+      rev:
+        description: "The winnow-lean branch, tag or commit to build; empty for stitch.toml's"
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: fuzz-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  fuzz:
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: STITCH++, the release stitch.toml pins
+        run: |
+          version="$(sed -n 's/^stitch_version *= *"\(.*\)".*/\1/p' stitch.toml)"
+          pipx install "stitch-fuzz==$version"
+          stitch setup --lang cpp
+      - name: Build the Lean for Linux and the harness
+        run: stitch build ${{ inputs.rev && format('--rev {0}', inputs.rev) || '' }}
+      - name: Check the harness
+        run: stitch check
+      - name: Fuzz
+        run: stitch fuzz --jobs "$(nproc)" --secs "${{ inputs.seconds || '600' }}" --foreground
+      - name: Findings
+        run: |
+          stitch status
+          stitch crashes
+          stitch crashes --json > "$RUNNER_TEMP/crashes.json"
+          python3 -c 'import json, sys; found = json.load(open(sys.argv[1]))["buckets"]; sys.exit("findings: %d" % len(found) if found else 0)' "$RUNNER_TEMP/crashes.json"
+      - name: Keep the programs behind a finding
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stitch-crashes
+          path: .stitch/campaigns/*/w*/crashes
+          if-no-files-found: ignore
