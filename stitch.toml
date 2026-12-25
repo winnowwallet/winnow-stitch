@@ -1,38 +1,54 @@
-# Winnow (github.com/winnowwallet/winnow-lean) under STITCH++: https://stitch.c.mov
-# Its calls are in Lean/TestKit/Stitch*.lean there and its fuzz targets in Lean/Fuzz.lean. `stitch guide` prints
-# the fuzzer's manual; README.md here says how this project is laid out and run.
+# Winnow (github.com/winnowwallet/winnow-lean) under native STITCH++ --lang lean.
+# Guide: `stitch guide lean`. README.md describes the harness layout and campaigns.
 [project]
-stitch_version = "0.2.0"   # the STITCH++ release this harness is written for: pip install stitch-fuzz==0.2.0
+stitch_version = "0.2.0"
 name = "winnow"
+language = "lean"
 
 [source]
 git = "https://github.com/winnowwallet/winnow-lean"
-# The branch that has the calls (winnowwallet/winnow-lean#149); `main` once it is merged.
-# `stitch build --rev X` builds another. For a checkout with changes of your own: path = "../winnow-lean"
-rev = "fuzz/stitch"
+rev = "v0.9.46"
 
 [docker]
-context_files = ["instrument"]
+# leanplusplus/lean4:v4.38.0-lnpp.3 ships Linux x86_64 binaries; setting linux/amd64 runs
+# natively on x86_64 Linux CI and via binfmt on Apple Silicon hosts.
+platform = "linux/amd64"
+
+[lean.dependencies]
+winnow = { path = "/src/Lean" }
+
+[lean.options]
+# Match winnow's package-level lakefile.toml: ownership checking is enabled per-module on
+# secret-handling modules and disabled on general wallet/harness code.
+compiler.ownership.check = false
+
+[lean]
+# Fuzz.lean is a [[lean_exe]] root (`main` + `@[export winnow_fuzz_check]`). Linking it via
+# extra_modules initializes its targets without `import Fuzz` colliding with StitchMain's `main`.
+extra_modules = ["Fuzz"]
+# Constant-time curve arithmetic and hash primitives execute identical paths regardless of input
+# and dominate run time. Parsers beside them (Secp.Der, Crypto.Base58, Crypto.Bech32) stay instrumented.
+no_instrument = [
+  "SecpCt",
+  "Secp.Curve",
+  "Secp.Field",
+  "Secp.Sha256",
+  "Secp.Bytes",
+  "Secp.Keys",
+  "Secp.Signing",
+  "Winnow.Crypto.Sha2",
+  "Winnow.Crypto.Ripemd160",
+  "Winnow.Crypto.AES",
+  "Winnow.Crypto.AESGCM",
+  "Winnow.Crypto.SipHash",
+]
 
 [build]
-# Paths are inside the image: Lean at /opt/lean, what the Dockerfile built at /opt/winnow.
-cflags = ["-I/opt/lean/include"]
-ldflags = [
-  "/opt/winnow/libwinnow.a",
-  # Before Lean's libraries: libleanshared.so exports the unwinder it was built with, and a C++ exception thrown
-  # by the fuzzer's runtime (every bail is one) must be unwound by the one its own C++ library expects.
-  "-Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state",
-  "-L/opt/lean/lib/lean", "-lleanshared", "-lleanshared_2", "-lleanshared_1", "-lInit_shared",
-  "-Wl,-rpath,/opt/lean/lib/lean",
-  # Names, not addresses, in the backtrace Lean prints when it panics.
-  "-rdynamic",
-]
-# No AddressSanitizer: Lean checks every index and counts every reference, and nothing here is native code, so
-# it would cost speed and find nothing. What is reported: an abort (a panic, under LEAN_ABORT_ON_PANIC), a stack
-# overflow, a program slower than timeout_ms, and a target's own broken invariant.
+# Pure Lean 4 checks every Array index and counts every reference; disabling ASan maximizes fuzzing
+# throughput while preserving LEAN_ABORT_ON_PANIC=1 panics, stack overflows, timeouts, and failed checks.
 sanitizers = []
 
 [fuzz]
-timeout_ms = 20000   # a program can be two dozen calls, and a signature here is arithmetic in Lean
+timeout_ms = 20000
 max_nodes = 24
 jobs = 4

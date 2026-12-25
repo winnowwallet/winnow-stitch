@@ -1,99 +1,42 @@
-# What the fuzzer found, 2026-11-27
+# What the fuzzer found
 
-STITCH++ 0.2.0 on winnow-lean at `8218927`; the first campaign ran at `15725bb`. Line numbers are `8218927`'s.
-Every finding was run again outside the fuzzer, with the wallet's own code. Four are fixed, each held by a test
-in winnow-lean's `Lean/MultisigTest.lean` that fails without its fix; two are left as they are, for a decision.
+Two rounds are recorded here:
 
-| | Finding | Now |
-|---|---|---|
-| 1 | After a block with an overpaying spend of its coins, the wallet cannot open the state it wrote | fixed here: `anOverpayingSpendLeavesAReadableState` |
-| 2 | A pending send whose coin a reorganisation took away still counts its change | fixed here: `aPendingSendOfAFallenCoin`, both ways |
-| 3 | A spend that a reorganisation put back in the mempool and another spend then beat is still counted | fixed in `8218927`: `aReorgedSendThatLoses` |
-| 4 | A Taproot account without a recovery leaf reviews a PSBT that has no transaction | fixed here: `reviewRefusals` |
-| 5 | A payment to the wallet's own address is counted one way before its first block and another after a reorganisation | open |
-| 6 | A `version` message whose user agent is not UTF-8 is read into text its own writer cannot write back | open |
+- **2026-12-25 (current):** native `STITCH++ --lang lean` (104 endpoints, 14 object types, 31 datatypes) on `winnow-lean v0.9.46` (`b1e42535decd`, toolchain `leanplusplus/lean4:v4.38.0-lnpp.3`), adding full stateful harnesses for `Winnow.Ledger` (9 modules, 1,724 LOC), static nested quorums (`Members` / `makeNestedDescriptor` / `members` / `recoveryMemberCount` / `policySummary`), pure-xpub SegWit v0 accounts (`wsh_xpub_account`), and `Wallet.open` (`wallet_reopen`).
+- **2026-11-27 (historical):** legacy `stitch-fuzz==0.2.0` C++ bridge on `winnow-lean` commits `8218927` / `15725bb`.
 
-## 1. The wallet cannot open the state it wrote
+Every finding was re-run outside the fuzzer against `winnow-lean`'s own code.
 
-- **Where:** `Wallet.recordConfirmedHistory`, `Lean/Winnow/Wallet/Wallet.lean:634`, against `WalletState.ofJV`,
-  `Lean/Winnow/Wallet/Types.lean:640`, and `Wallet.open`, `Wallet.lean:276`.
-- **Found by:** `wallet_conflict`, a failed check: "the wallet does not read the state it wrote".
-- **Fixed:** a rate the stored state would refuse is not recorded.
+| # | Finding | Surface | Status on `v0.9.46` |
+|---|---|---|---|
+| 1 | After a block with an overpaying spend of its coins, the wallet cannot open the state it wrote | `Wallet.recordConfirmedHistory` / `WalletState.ofJV` | fixed (`anOverpayingSpendLeavesAReadableState`) |
+| 2 | A pending send whose coin a reorganisation took away still counts its change | `Wallet.rewindCoins` / `Wallet.rollBack` | fixed (`aPendingSendOfAFallenCoin`) |
+| 3 | A spend that a reorganisation put back in the mempool and another spend then beat is still counted | `Wallet.reconcilePendingConflicts` | fixed in `8218927` (`aReorgedSendThatLoses`) |
+| 4 | A Taproot account without a recovery leaf reviews a PSBT that has no transaction | `MultisigAccount.spendPath` / `reviewSpend` | fixed (`reviewRefusals`) |
+| 5 | A payment to the wallet's own address is counted one way before its first block and another after a reorganisation | `Wallet.commit` vs. `Wallet.rewindCoins` | **open** (re-verified on `v0.9.46`) |
+| 6 | A `version` message whose user agent is not UTF-8 expands past the 256-byte cap via `U+FFFD` replacement | `VersionMessage.decode` / `serialized` | **open** (re-verified on `v0.9.46`; `IO/Census.lean:128` trace resolved) |
+| 7 | Ledger firmware / Bitcoin app version strings > 32 ASCII bytes pass pairing checks and `SignerFirmware.toJV` but fail `SignerFirmware.ofJV` on reload | `Client.readFirmware` / `readBitcoinApp` / `Firmware` vs. `SignerFirmware.ofJV` | **open** (new on `v0.9.46`) |
+| 8 | Ledger BLE `Reassembler.receive` accepts 3-byte zero-payload continuation frames, enabling `UInt16` sequence wraparound that overwrites `expected` while keeping stale `buffer` bytes | `BluetoothFraming.Reassembler.receive` | **open** (new on `v0.9.46`) |
 
-When a block has a transaction all of whose inputs are the wallet's, the wallet records its fee rate, whatever
-it is. When it reads its state it refuses a recorded rate above 10,000 sat/vB as `dataCorrupted`. So one such
-transaction in a block leaves a state file that `Wallet.open` will not open.
+---
 
-```
-1000 sats to the miner: fee rates the wallet has seen #[10.638298]; the state it wrote, read back: ok
-5600000000 sats to the miner: fee rates the wallet has seen #[59574468.085106]; the state it wrote, read back: dataCorrupted
-0 sats to the miner: fee rates the wallet has seen #[]; the state it wrote, read back: ok
-```
+## Findings 1–4 (2026-11-27, fixed in `winnow-lean`)
 
-The transaction has to be signed with the wallet's keys, so it comes from the same phrase on another device or
-in other software, not from a stranger. Winnow's own sends ask coin selection for at most 10,000 sat/vB
-(`CoinSelection.lean:95`); whether a send at that limit can come out a fraction above it was not tried.
+Historical line numbers refer to `8218927`:
 
-## 2. A pending send whose coin a reorganisation took away still counts its change
+1. **The wallet cannot open the state it wrote** (`Wallet.recordConfirmedHistory`, `Wallet.lean:634`, vs. `WalletState.ofJV`, `Types.lean:640`): a transaction whose inputs are all the wallet's and whose fee rate exceeds 10,000 sat/vB left a state file `Wallet.open` rejected as `dataCorrupted`. Fixed so rates the stored state refuses are not recorded.
+2. **A pending send whose coin a reorganisation took away still counts its change** (`Wallet.rewindCoins`, `Wallet.lean:1263`): a coin at height 0 was kept even after its parent fell out in a reorg, reporting 599,692 sats instead of 0. Fixed in `Wallet.rollBack`.
+3. **A spend that a reorganisation put back and another spend then beat is still counted** (`Wallet.reconcilePendingConflicts`, `Wallet.lean:520`): fixed in `8218927`.
+4. **A Taproot account without a recovery leaf reviews a PSBT that has no transaction** (`MultisigAccount.spendPath`, `SpendReview.lean:930`, `reviewSpend`, `:1030`): PSBTs carrying BIP370 required locktime (`0x11`, `0x12`) were accepted by Taproot review without a recovery leaf, though signing refused. Fixed to require `PSBT.unsignedTransaction` outright.
 
-- **Where:** `Wallet.rewindCoins`, `Wallet.lean:1263`: a coin at height 0 is kept whatever made it.
-- **Found by:** `wallet_roll_back`, a failed check: "the wallet counts a coin neither the chain nor the mempool has".
-- **Fixed:** `Wallet.rollBack` asks of every pending spend whether it still stands, not only of the ones the
-  fork in hand put back.
+---
 
-```
-a block at 101 pays the wallet 1,000,000: balance 1000000
-it sends 400,000 outside, fee 308; pending: balance 599692
-a reorganisation takes block 101 away, and the payment with it: balance 599692
-    counts output 1 of the pending send, whose coin no longer exists: 599692 sats at height 0
-```
+## 5. A payment to the wallet's own address is counted two ways while pending (open)
 
-`8218927` settles the same case for a send a block had already taken (`standingRepended`, and multisig-test's
-`aReorgedSendOfAFallenCoin`, which wants a balance of 0). That rule looks only at what the reorganisation in
-hand takes out of a block. A transaction that was already pending when its coin fell, whether no block has had
-it yet or an earlier reorganisation put it back, was not reached by it: both ended at 599,692. All 18
-programs the wallet campaign at `8218927` saved were this.
-
-## 3. A spend that a reorganisation put back and another spend then beat is still counted
-
-- **Where:** `Wallet.reconcilePendingConflicts`, `Wallet.lean:520`. Fixed in `8218927`.
-- **Found by:** `wallet_conflict`, a failed check: "the wallet counts a coin neither the chain nor the mempool has".
-
-On `main` a 1,310,000-sat coin, spent twice over by the same keys elsewhere, leaves a balance of 1,308,000: the
-654,000 the first spend paid back at height 0 and the 654,000 the second paid back in its block. On `8218927`
-the balance is 654,000 and the first spend is listed as replaced.
-
-## 4. A Taproot account without a recovery leaf reviews a PSBT that has no transaction
-
-- **Where:** `MultisigAccount.spendPath`, `Lean/Winnow/Wallet/SpendReview.lean:930`, as `reviewSpend` (`:1030`)
-  uses it. The SegWit v0 review asks for the transaction outright (`SegwitSpendReview.lean:288`).
-- **Found by:** `review`, a failed check: "a reviewed spend's transaction: malformed" (campaign `main`, `c2`).
-- **Fixed:** the Taproot review asks for the transaction outright, as the SegWit v0 review does.
-
-`PSBT.unsignedTransaction` refuses a PSBT whose input carries BIP370's required locktime (types 0x11, 0x12),
-because it reads the fallback locktime alone (`PSBT.lean:536`). The Taproot review only builds the transaction
-to choose between the signers' leaf and a recovery leaf, so an account with no recovery leaf never asks for it.
-
-```
-a Taproot account, 1 of 4:
-    the review: accepted, fee 4920
-    its transaction: refused (malformed)
-    signing: refused (malformed)
-the same with a recovery leaf:
-    the review: refused (malformed)
-a SegWit v0 account, 1 of 3:
-    the review: refused (malformed)
-```
-
-Nothing is signed: signing refuses. What is wrong is that a member is shown a spend to approve that the wallet
-then cannot sign.
-
-## 5. A payment to the wallet's own address is counted two ways while pending
-
-- **Where:** `Wallet.commit`, `Wallet.lean:1053`, records the change and no other output; `Wallet.rewindCoins`,
-  `:1263`, keeps every output of a spend that is back in the mempool.
-- **Found by:** `wallet_send`, a failed check, before the model was taught the first rule.
-- **Run it:** from winnow-lean's `Lean/`, `lake env lean --run <this repository>/findings/send-to-self-while-pending.lean`.
+- **Where:** `Wallet.commit` (`Lean/Winnow/Wallet/Wallet.lean:1058` on `v0.9.46`; `:1053` on `8218927`) records only `prepared.change`; `Wallet.rewindCoins` (`:1268` on `v0.9.46`; `:1263` on `8218927`) keeps every output of a `standing` transaction at height 0.
+- **Found by:** `wallet_send` (before the model adopted `commit`'s rule).
+- **Run it:** from `winnow-lean/Lean/`, `lake env lean --run <this repository>/findings/send-to-self-while-pending.lean`.
+- **Verified on `v0.9.46` (`b1e4253`):**
 
 ```
 paid 1,000,000: balance 1000000
@@ -102,91 +45,185 @@ a block has the send: balance 999692
 a reorganisation takes that block away; pending again: balance 999692
 ```
 
-`commit`'s own comment says change is what it records, so the first number is as written. The same pending
-transaction counted as 599,692 and as 999,692 is the finding.
+The same pending transaction is counted as `599,692` before confirmation and `999,692` after a reorg takes its block away.
 
-## 6. A `version` message's user agent
+---
 
-- **Where:** `VersionMessage.decode`, `Lean/Winnow/Net/Messages.lean:39`, reads at most 256 bytes and
-  `ByteReader.readVarString`, `Lean/Winnow/Tx/Wire.lean:101`, turns them into text, U+FFFD for whatever is not
-  UTF-8; `VersionMessage.serialized`, `Messages.lean:28`, writes the text.
-- **Found by:** the `messages` target's own check, "version's canonical form does not parse" (`probe:c1`,
-  `main:c1`), in a two-minute probe and eight more times in the campaign.
-- **Run it:** copy `findings/messages-version-user-agent.bin` (172 bytes) to
-  `Lean/Vectors/fuzz/messages/` and run `.lake/build/bin/fuzz --target messages --iterations 1` from `Lean/`.
+## 6. A `version` message's user agent expands past its 256-byte cap (open)
 
-86 bytes that are not UTF-8 become 86 replacement characters, 258 bytes of text, which the reader's own limit
-of 256 refuses. No place was found where winnow writes a peer's `version` again, so what this breaks is the
-target's invariant and the bound on `peerUserAgent`, which can hold three times what the limit says. Whether that text reaches a
-census entry, whose own check is 256 bytes (`IO/Census.lean:128`), was not traced.
+- **Where:** `VersionMessage.decode` (`Lean/Winnow/Net/Messages.lean:39`) reads at most 256 bytes via `ByteReader.readVarString`, which replaces each invalid UTF-8 byte with 3-byte `U+FFFD`; `VersionMessage.serialized` (`Messages.lean:28`) writes the expanded text back.
+- **Found by:** `messages` target (`probe:c1`, `main:c1` on `8218927`: 8 occurrences).
+- **Run it:** copy `findings/messages-version-user-agent.bin` (172 bytes) into `Lean/Vectors/fuzz/messages/` and run `.lake/build/bin/fuzz --target messages --iterations 1` from `Lean/`.
+- **Verified on `v0.9.46` (`b1e4253`):** 86 non-UTF-8 bytes decode into 86 characters / **258 UTF-8 bytes** (`U+FFFD` × 86); re-serializing produces 346 bytes, and re-decoding fails with `WireError.malformed "var data length 258 exceeds 256"`.
+- **End-to-end taint trace (`IO/Census.lean:128` question resolved):**
+  - `Winnow/Net/Messages.lean:39` → `Winnow/IO/Transport.lean:466` (`st.peerUserAgent := v.userAgent`).
+  - `peerUserAgent` flows only to:
+    1. `LeanApp/WinnowApp/Real/Peers.lean:89` (`connectedPeers`), rendered in `Settings.lean:193` and `Home.lean:344`.
+    2. `LeanApp/WinnowApp/Real/Stack.lean:313` (`journalPeerStatusIfChanged`), appended to the comma-delimited `peers.status` diagnostic journal without sanitizing commas, control characters, or length.
+  - **Does not reach `Winnow/IO/Census.lean:128`:** `CensusCatalog` is strictly read-only, loaded from the build-time bundled `peers.json` (`CensusCatalog.bundled`, checked at build time by `census-check`). Live peer handshakes never write to `CensusCatalog` or `PersistedPeers`.
 
-## What held
+---
 
-With the fixes of findings 1, 2 and 4 in: 48,290 wallet programs, 10 minutes on 4 workers, 26,244
-reorganisations among them and rivals that overpay, and nothing found.
+## 7. Accepted Ledger firmware / Bitcoin app version strings fail `SignerFirmware.ofJV` (new, open)
 
-Before them:
+- **Where:** `Client.lengthPrefixedText` (`Lean/Winnow/Ledger/Firmware.lean:212-217`) accepts up to 255 ASCII bytes; `Firmware.Version.parse?` (`Firmware.lean:49-56`) splits on `"-"` and ignores arbitrary-length suffixes; `Verdict.allowsPairing` (`Firmware.lean:156`) returns `true` for `.current`, `.unlisted`, and `.unreadable`; `Verdict.allowsBitcoinApp` (`Firmware.lean:162`) returns `true` for `.current` (including suffixes like `"2.6.1-..."`). `pairLedger` (`LeanApp/WinnowApp/Real/Multisig.lean:797`) persists both strings through `SignerFirmware.toJV`, but `SignerFirmware.ofJV` (`Lean/Winnow/Wallet/SignerRecord.lean:48`) rejects `os.length > 32` or `bitcoinApp.length > 32` as `dataCorrupted`.
+- **Found by:** `ledger_firmware_handshake` (`ledger-proto:c2`, 20 saved crashes, 1,211 crashing execs in 120s).
+- **Example crash trace (`ledger-proto:c2`):**
 
-The wallet beside its chain, at `8218927`: 43,698 programs, 374,307 calls, 7 minutes on 4 workers, with
-reorganisations held to the 100 blocks the wallet remembers spent coins for. Finding 2 aside:
+```
+[stitch] #0 ledger_firmware_handshake(..., guided_bolos=true, guided_btc=false)
+[stitch]     log: targetID=855638020 os=".Qepv\\?<@p2s7n..." len=255 verdict=Winnow.Ledger.Firmware.Verdict.unreadable err=dataCorrupted
+[stitch] CHECK FAILED: readFirmware accepted OS version that SignerFirmware.ofJV refuses (node 0)
+```
 
-* after every receive, send, fee bump, confirmation, rival spend, reorganisation and re-confirmation, the coins
-  the wallet counted were the model's, each at its block's height;
-* every coin held back was held for a transaction the mempool had, every pending send listed was in the
-  mempool, and every transaction in a block was listed at that block's height;
-* the state written was read back the same, with rivals that pay a fee a wallet would (finding 1 is the rest).
+- **Impact:** One paired device response with an OS or Bitcoin app version > 32 ASCII bytes (even a `.current` semver with a 27+ char pre-release suffix) passes pairing, writes a `SignerStore` JSON file that `SignerStore.decode` (`SignerRecord.ofJV`) refuses to reload (`dataCorrupted`), and is dropped as `lostSigners` on `CloudWalletBackup` restore (`CloudWalletBackup.lean:230`).
+- **Run it:** from `winnow-lean/Lean/`, `lake env lean --run <this repository>/findings/ledger-firmware-version-over-32.lean`.
+- **Verified output on `v0.9.46` (`b1e4253`):**
 
-The multisig spend and the 31 targets, at `15725bb`: 341,345 programs, 2.9 million calls, 40 minutes on 4 workers.
+```
+1. STITCH++ crash input (unreadable 41-char OS):
+  os (41 chars): verdict=Winnow.Ledger.Firmware.Verdict.unreadable, allowsPairing=true
+  app (5 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsBitcoinApp=true
+  SignerStore JSON written (269 bytes), read back: refused (dataCorrupted)
+2. Current semver OS with 33-char pre-release suffix:
+  os (33 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsPairing=true
+  app (5 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsBitcoinApp=true
+  SignerStore JSON written (260 bytes), read back: refused (dataCorrupted)
+3. Current semver Bitcoin app with 33-char pre-release suffix:
+  os (5 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsPairing=true
+  app (33 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsBitcoinApp=true
+  SignerStore JSON written (260 bytes), read back: refused (dataCorrupted)
+```
 
-* 7,372 spends were finalized (3,238 Taproot, 4,134 SegWit v0). Every transaction that came out, whatever had
-  been done to its PSBT on the way, was judged as a node would judge it, against the coins themselves, and
-  passed; the same transaction with one signature bit changed failed, every time.
-* Signing (44,478 calls that signed) never lost a signature and always counted the member who signed.
-  Combining (27,792) gave the signatures of both, either way round. A PSBT written and read back (71,407) was
-  the same PSBT with the same signers. Of 19,888 signatures written that the account must not count, none
-  was counted where the PSBT was otherwise untouched.
-* No panic, no stack overflow, no timeout, in these calls or in the 31 targets of `Fuzz.lean`.
+---
 
-## Mistakes of the harness, found on the way and fixed
+## 8. BLE `Reassembler.receive` accepts zero-payload continuation frames and wraps `UInt16` sequence numbers (new, open)
 
-* Lean's shared library exports the unwinder it was built with, and it was linked ahead of the system's: every
-  refused input aborted. 150 false crashes in the first probe (`stitch.toml`, `ldflags`).
-* The image's `$CC` found Lean's bundled clang first (`Dockerfile`, `PATH`).
-* The wallet model's rival transaction left half the coin to the miner, which is finding 1 and ended every
-  program that reached it; it pays 1,000 sats unless a call asks it to overpay.
-* The wallet model first counted a pending payment to the wallet's own address (finding 5) and a re-pended
-  spend whose coin had come back; it now follows the wallet's rule in both, and says so where it does.
-* The wallet model reorganised 126 blocks deep, where the wallet forgets a spent coin 100 blocks after the
-  block that spent it (`Wallet.spentCoinHorizon`). A beaten send's change was then still counted, which is
-  that depth and not a finding; reorganisations are now held to the horizon.
+- **Where:** `BluetoothFraming.Reassembler.receive` (`Lean/Winnow/Ledger/Framing.lean:59-72`). It checks `frame.size ≥ 3` and `sequence == r.nextSequence` (`nextSequence : UInt16`), but never requires a continuation frame (`sequence != 0`) to carry at least 1 payload byte (nor guards `nextSequence` against wraparound from `0xFFFF` to `0`).
+- **Found by:** `ledger_reassembler_feed` (`ledger-proto:c1`, 20 saved crashes, 31 crashing execs in 120s).
+- **Example crash trace (`ledger-proto:c1`):**
 
-## What the corpus reaches
+```
+[stitch] #0 ledger_reassembler_new() -> ok produced o0.0
+[stitch] #1 ledger_reassembler_feed(st=o0.0, frame=Bytes[28]"m^J7_NrHo8%F@pD3/r/nY5-J(!Hq", guided=true) -> ok
+[stitch] #2 ledger_router_new() -> ok produced o2.0
+[stitch] #3 ledger_reassembler_feed(st=o0.0, frame=Bytes[3]"pk(", guided=true)
+[stitch]     log: seq=1, frame_size=3, expected=(some 14175), buf=23
+[stitch] CHECK FAILED: Reassembler accepted zero-payload continuation frame without advancing buffer (node 3)
+```
 
-`stitch cov`, of the C that Lean wrote for everything the fuzz executable links (575,391 lines; the curve
-arithmetic and the hashes are compiled plain and are not counted):
+- **Impact:** After a first frame announces an incomplete APDU, an unlimited stream of 3-byte empty continuation frames (`[0x05, hi, lo]`) makes zero progress until `nextSequence` wraps `0xFFFF → 0x0000`. A subsequent `seq = 0` frame then overwrites `expected` while keeping the stale `buffer` bytes from the first message, emitting a concatenated reply that neither frame promised.
+- **Run it:** from `winnow-lean/Lean/`, `lake env lean --run <this repository>/findings/ledger-ble-zero-payload-wraparound.lean`.
+- **Verified output on `v0.9.46` (`b1e4253`):**
 
-| | lines | functions |
-|---|---|---|
-| campaign `main` (multisig spends, the 31 targets) | 26% | 35% |
-| campaign `wallet` (one wallet beside its chain) | 17% | 29% |
+```
+after f0 (promises 10 bytes, sends 4): expected=(some 10), buf.size=4, nextSeq=1, reply=false
+after empty continuation seq=1 (3 bytes): expected=(some 10), buf.size=4, nextSeq=2, reply=false
+after 65,535 empty continuations: expected=(some 10), buf.size=4, nextSeq=0
+after wrapped seq=0 (promises 6 bytes, sends 'EF'): expected=none, reply=(some [65, 66, 67, 68, 69, 70])
+```
 
-| Lines of C reached | `main` | `wallet` | of |
-|---|---|---|---|
-| `Winnow/Tx` | 51% | 29% | 35,750 |
-| `Winnow/Wallet` | 31% | 25% | 222,046 |
-| in it: `Wallet.c` | 1% | 23% | 53,299 |
-| in it: `SpendReview.c` | 29% | 7% | 24,038 |
-| `Winnow/Keys` | 26% | 17% | 22,815 |
-| `Winnow/Net` | 22% | 6% | 58,191 |
-| in it: `HeaderChain.c`, `FilterSync.c` | 2%, 4% | 5%, 4% | 24,795 |
-| `Winnow/Ledger` | 11% | 3% | 31,943 |
-| `Winnow/IO` | 7% | 1% | 124,110 |
+(`#[65, 66, 67, 68, 69, 70]` is `"ABCDEF"`.)
 
-## Not covered, largest first
+---
 
-* `Winnow/IO`: peers, the pool, filters over the network, broadcast. It needs a peer to talk to
-  (`TestKit.FakeNode` is one); nothing here gives it one.
-* The rest of `Wallet.lean`: cards and silent payments, backup and restore, opening a stored wallet.
-* The header chain and filter sync, which are pure and would take calls of their own (a header that extends
-  the chain, one that forks it, a filter header that disagrees).
-* A Ledger as a signer; nested multisig accounts; SegWit v0 accounts of extended keys alone.
+## 2026-12-25 campaigns (`winnow-lean v0.9.46`, native `--lang lean`)
+
+All runs executed on Apple Silicon inside Docker `linux/amd64` under `qemu-x86_64` binfmt (`[docker] platform = "linux/amd64"`, `sanitizers = []`, `341,739` instrumented edges after the `StubFn.run` fix below). Absolute exec/s reflects QEMU emulation overhead; native Linux x86_64 runs are substantially faster, while coverage and relative ablation ratios are directly comparable.
+
+| Campaign | Target slice | Elapsed | Workers | Programs | Calls | Exec/s | Edges | Corpus | Saved crashes (unique) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ledger-proto` | 11 BLE/APDU/firmware/Merkle-jail/target endpoints | 120.4s | 4 | 81,751 | 527,960 | 681.0 | 3,376 | 2,003 | 40 (2: #7, #8) |
+| `ledger-signing` | `ledger_policy_check`, `session_new`, `display_address`, `sign_and_finalize`, `hostile_device` | 212.1s | 2 | 176 | 844 | 1.0 | 10,895 | 96 | 0 |
+| `nested` | 14 `nested_*` static nested-quorum & PSBT endpoints | 213.8s | 2 | 189 | 1,227 | 2.0 | 9,782 | 117 | 0 |
+| `wallet` | `new_wallet`, 10 `wallet_*` (incl. `wallet_reopen`) | 278.4s | 4 | 1,311 | 6,890 | 7.0 | 9,691 | 388 | 0 |
+| `targets` | all 31 `Fuzz.lean` targets | 249.4s | 4 | 2,961 | 10,894 | 15.0 | 16,208 | 988 | 0 |
+| `multisig` | Taproot + SegWit v0 (incl. `wsh_xpub_account`) | 245.9s | 2 | 300 | 3,164 | 1.0 | 17,781 | 157 | 0 |
+| **Total** | **104 endpoints** | — | — | **86,688** | **550,979** | — | — | **2,142 unique** | **40 (2 new)** |
+
+Notes:
+- `ledger-signing` ran 107 `ledger_sign_and_finalize` calls (93 OK) and 107 `ledger_hostile_device` calls (33 OK) with zero accepted bad signatures, mismatched policy IDs, mismatched addresses, or mutated txids.
+- `wallet` ran 440 `wallet_reopen` calls (all OK), 512 `wallet_send`, 700 `wallet_conflict`, 506 `wallet_roll_back`, 438 `wallet_bump`, and 537 `wallet_reconfirm` with 0 crashes (confirming Findings #1–#3 remain fixed).
+- `multisig` ran 56 `wsh_xpub_account` calls (all OK), 19 `ledger_sign_and_finalize` (16 OK), and 5 `finalize` (1 OK) with 0 crashes.
+- `targets` gave `messages` 210 calls (insufficient to hit the 86+ non-UTF-8 byte Finding #6 trigger randomly in 249s; Finding #6 was re-verified directly via `findings/messages-version-user-agent.bin`).
+- Separating fast protocol/parser endpoints (`ledger-proto`: 681 exec/s) from heavy `SecpCt`-signing endpoints (`ledger-signing`: 1 exec/s) prevented 600× starvation under QEMU.
+
+### Earlier 2026-11-27 campaigns (`8218927` / `15725bb`, native C++ bridge)
+
+- Wallet beside its chain (`8218927`): 43,698 programs, 374,307 calls, 7 min × 4 workers; with Findings #1, #2, #4 fixed: 48,290 programs, 10 min × 4 workers, 26,244 reorgs, 0 crashes.
+- Multisig + 31 targets (`15725bb`): 341,345 programs, 2.9M calls, 40 min × 4 workers; 7,372 finalized spends (3,238 Taproot, 4,134 SegWit v0), 0 panics/stack overflows/timeouts.
+
+---
+
+## Harness & STITCH++ `--lang lean` engineering metrics
+
+### `StubFn.run` `2^k → O(k)` Lean LCNF specialization fix (`languages/lean/runtime/Stitch/Basic.lean`)
+
+Before the fix, `StubFn (α → φ)` branched on `if (Arg.spec α).isObject` and inlined `Arg.make` (`Between`, `Pick`, `Flags`, `Bool`) recursively into every endpoint registration lambda, duplicating continuations exponentially (`2^k`).
+
+| Build snapshot | 5 harness `.c` files | Worst `Taproot.c` fn | `worker` binary | Total sancov guards |
+|---|---:|---:|---:|---:|
+| Original (`if isObject` + inlined `Arg.make`) | 29.7 MB (`Taproot.c` 8.5M, `Nested.c` 8.1M, `Wsh.c` 7.3M, `Ledger.c` 3.5M, `WalletStubs.c` 2.3M) | 87,660 lines | 130 MB | 808,484 |
+| Intermediate (`let isObj := ...`, no `@[noinline]`) | 19.5 MB (`Taproot.c` 5.4M, `Nested.c` 5.2M, `Wsh.c` 4.7M, `Ledger.c` 2.7M, `WalletStubs.c` 1.5M) | 53,399 lines | 105 MB | 577,674 |
+| Fixed (`@[noinline]` `stepArgIdx`, `readBool`, `readBetween`, `readPick`, `readFlags`) | **3.69 MB** (`Taproot.c` 668K, `Nested.c` 738K, `Wsh.c` 702K, `Ledger.c` 1.2M, `WalletStubs.c` 381K) | **888 lines** | **80 MB** | **341,850 (-57.7%)** |
+
+### Selective C-IR instrumentation (`[lean] no_instrument`) ablation
+
+Controlled 60s, 2-worker runs on `--only 'schnorr_sign,ecdsa_sign,ecdsa_verify,secpct_arithmetic'` under identical QEMU conditions (excluding the 12 curve-arithmetic and hash module prefixes whose execution paths do not vary with input):
+
+| Configuration | Elapsed | Execs | Exec/s | Calls | Calls/s | Edges covered / total | `worker` size |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Selective (`no_instrument` = 12 prefixes) | 67.6s | 1,002 | **16.0** | 3,182 | **47.1** | 880 / 341,739 | 80 MB (`-O3` plain) |
+| All-instrumented (`no_instrument = []`) | 69.6s | 685 | 10.0 | 2,662 | 38.2 | 1,922 / 353,258 | 78 MB (`-O2` instr.) |
+| **Ratio (selective / all)** | — | **1.46×** | **1.60×** | **1.20×** | **1.23×** | **−11,519 edges** | — |
+
+### Mistakes of the harness, found and fixed
+
+- **2026-12-25:**
+  - Startup PBKDF2 cost: `TestKit.Stitch.everyMaster` ran 13 × 2,048 PBKDF2-HMAC-SHA512 rounds at every worker/triage startup (~41s under QEMU). `Common.lean` now pre-populates `TestKit.masterCache` from exact verified 64-byte seeds via `HDKey.ofSeed`, and caches derived `keyExpression`s (`m/86'/1'/0'`), dropping crash replay from 47.4s to 1.3s while keeping `Multisig.signerExpression` live on `Simulator`.
+  - QEMU core dumps during crash triage: `abort()` under `qemu-x86_64` wrote multi-GB `qemu_worker_*.core` files over virtiofs, hitting triage timeouts and misclassifying `ledger_firmware_handshake` check failures as `timeout`. Added `--ulimit core=0` to `stitchplusplus/cli/stitch_fuzz/docker.py`.
+  - `leanplusplus/lean4` package options: added `[lean.options] compiler.ownership.check = false` support and `[lean] extra_modules = ["Fuzz"]` in `stitch-build` so `Fuzz.lean` initializes without colliding with `StitchMain`'s `main`.
+- **2026-11-27:**
+  - Lean's unwinder was linked ahead of `libgcc_s`, aborting every bail (fixed via `-Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state`, now built into `stitch-build`).
+  - Image `$CC` picked up Lean's bundled clang first (fixed via `PATH` ordering).
+  - Wallet model rival spends initially overpaid (Finding #1), counted pending self-payments (Finding #5), and reorged past `Wallet.spentCoinHorizon` (100 blocks); all adjusted to match the wallet's stated rules.
+
+---
+
+## Coverage (`stitch cov` over generated C IR)
+
+Measured with `stitch cov --no-html --jobs 4 --timeout 30` across the 2,142 deduplicated corpus programs (2,125 ok, 14 crashed, 3 timed out). Both the **excl. `no_instrument`** total (apples-to-apples with the 2026-11-27 report's 575,391-line denominator) and the **all modules** total (`620,132` lines) are shown.
+
+| Lines of C reached | Legacy `8218927` `main` | Legacy `8218927` `wallet` | `v0.9.46` `main` (`targets`+`multisig`) | `v0.9.46` `wallet` | `v0.9.46` `ledger` | `v0.9.46` `nested` | `v0.9.46` **`all`** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Library (excl. `no_instrument`)** | 26% | 17% | 27.3% | 17.0% | 18.0% | 15.6% | **32.9%** (190,560 / 579,374; 39.6% fns) |
+| **Library (all linked C)** | — | — | 29.1% | 19.1% | 20.1% | 17.8% | **34.3%** (212,755 / 620,132; 39.9% fns) |
+| `Winnow/Tx/` | 51% | 29% | 50.3% | 29.8% | 36.1% | 39.3% | **50.9%** (17,615 / 34,620) |
+| `Winnow/Wallet/` | 31% | 25% | 30.9% | 25.6% | 21.8% | 22.5% | **39.7%** (88,217 / 222,022) |
+| — `Wallet.c` | 1% | 23% | 0.8% | 23.6% | 0.6% | 0.7% | **23.7%** (13,267 / 56,029) |
+| — `SpendReview.c` | 29% | 7% | 52.1% | 6.7% | 35.0% | **50.3%** | **52.6%** (12,246 / 23,289) |
+| — `HistoryLedger.c` | — | — | — | — | — | — | **71.4%** (714 / 1,000) |
+| `Winnow/Keys/` | 26% | 17% | 23.3% | 16.7% | 16.4% | 16.2% | **25.6%** (5,717 / 22,359) |
+| `Winnow/Net/` | 22% | 6% | 20.0% | 4.9% | 4.5% | 4.5% | **20.3%** (11,568 / 56,861) |
+| `Winnow/Ledger/` | 11% | 3% | 39.4% | 3.6% | **49.7%** | 3.5% | **49.7%** (18,386 / 36,969) |
+| `Winnow/IO/` | 7% | 1% | 5.5% | 1.0% | 1.0% | 1.1% | **5.5%** (6,711 / 122,777) |
+
+Per-module `Winnow/Ledger/` coverage in `all` (`b1e42535decd`):
+
+| Module | Lines | Functions |
+|---|---:|---:|
+| `Ledger/Merkle.c` | **75.3%** (396 / 526) | 64.5% (20 / 31) |
+| `Ledger/ClientCommands.c` | **70.1%** (3,001 / 4,283) | 63.0% (46 / 73) |
+| `Ledger/WalletPolicy.c` | **53.9%** (1,174 / 2,179) | 52.5% (21 / 40) |
+| `Ledger/Multisig.c` | **53.3%** (1,798 / 3,373) | 55.6% (65 / 117) |
+| `Ledger/Framing.c` | **48.5%** (1,305 / 2,692) | 30.5% (25 / 82) |
+| `Ledger/Simulator.c` | **48.0%** (6,478 / 13,489) | 43.0% (104 / 242) |
+| `Ledger/Client.c` | **45.6%** (1,968 / 4,319) | 43.8% (64 / 146) |
+| `Ledger/Firmware.c` | **43.7%** (1,877 / 4,297) | 33.3% (53 / 159) |
+| `Ledger/APDU.c` | **21.5%** (389 / 1,811) | 25.3% (22 / 87) |
+
+## Still not covered, largest first
+
+- `Winnow/IO/` (5.5%, 122,777 lines): peers, pool, filters over the network, broadcast (requires a `TestKit.FakeNode` peer harness).
+- Rest of `Wallet.lean` (23.7%): cards, silent payments, backup/restore beyond `wallet_reopen`.
+- `HeaderChain.c` (2.5%, 12,011 lines) and `FilterSync.c` (5.1%, 12,416 lines): pure state machines not yet given stateful STITCH++ harnesses.

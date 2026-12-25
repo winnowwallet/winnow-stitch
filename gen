@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Writes the part of the harness that follows from Lean/Fuzz.lean's list of targets.
+"""Writes the part of the native Lean harness that follows from Lean/Fuzz.lean's list of targets.
 
-    harness/datatypes.hpp          a data type per target
-    harness/targets/targets.cpp    a stub per target: its bytes, handed to the target's check
+    harness/Targets.lean           a DataType and native Lean `endpoint` stub per target
     harness/data/<Type>/seeds/     the target's seeds, and what Lean/Vectors/fuzz keeps for it
     harness/data/<Type>/tokens.dict  the target's tokens
     harness/data/global.dict       the length bombs Lean's own mutator splices in
 
-Run it in the project image, after a change to the targets, their seeds or their tokens, and commit the result:
+Run it in the project image (or pass --fuzz /path/to/fuzz --vectors /path/to/Vectors/fuzz locally):
 
     stitch build --image-only && stitch shell python3 gen
 """
+import argparse
 import shutil
 import subprocess
 import tempfile
@@ -18,12 +18,10 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent
 HARNESS = PROJECT / "harness"
-VECTORS = Path("/src/Lean/Vectors/fuzz")
-FUZZ = "/opt/winnow/fuzz"
 # Lean/TestKit/Fuzz.lean: `Options.maxInput`, and `bombs`.
 MAX_INPUT = 16384
 BOMBS = [b"\xff", b"\xfd\xff\xff", b"\xfe\xff\xff\xff\xff", b"\xff" * 9]
-# Stub names that C++ or libc already use.
+# Stub names that collide with Lean keywords.
 RENAMED = {"import": "import_bundle"}
 
 
@@ -44,8 +42,14 @@ def numbered(directory):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fuzz", default="/opt/winnow-fuzz")
+    ap.add_argument("--vectors", default="/src/Lean/Vectors/fuzz")
+    a = ap.parse_args()
+    vectors = Path(a.vectors)
+
     dump = Path(tempfile.mkdtemp())
-    subprocess.run([FUZZ, "--dump", str(dump)], check=True)
+    subprocess.run([a.fuzz, "--dump", str(dump)], check=True)
     targets = sorted(d.name for d in dump.iterdir())
 
     data = HARNESS / "data"
@@ -57,24 +61,39 @@ def main():
         (folder / "seeds").mkdir(parents=True)
         for seed in numbered(dump / target / "seeds"):
             shutil.copy(seed, folder / "seeds" / f"seed-{seed.name}")
-        for kept in sorted((VECTORS / target).glob("*.bin")) if (VECTORS / target).is_dir() else []:
+        for kept in sorted((vectors / target).glob("*.bin")) if (vectors / target).is_dir() else []:
             shutil.copy(kept, folder / "seeds" / f"kept-{kept.name}")
         tokens = [f.read_bytes() for f in numbered(dump / target / "tokens")]
         if tokens:
             (folder / "tokens.dict").write_text("".join(dict_line(t) + "\n" for t in tokens if t))
     shutil.rmtree(dump)
 
-    note = "// Written by ../gen from Lean/Fuzz.lean's targets. Do not edit: change the targets and run it again.\n"
-    (HARNESS / "datatypes.hpp").write_text(
-        note.replace("../gen", "gen") + "#pragma once\n#include <stitch.h>\n\n"
-        + "".join(f"STITCH_DATATYPE({type_name(t)});\n" for t in targets))
-    (HARNESS / "targets").mkdir(exist_ok=True)
-    (HARNESS / "targets" / "targets.cpp").write_text(
-        note.replace("../gen", "../../gen") + '#include "../objects.hpp"\n'
-        + "".join(
-            f"\nvoid {stub_name(t)}(Bytes<{MAX_INPUT}, {type_name(t)}> data) {{\n"
-            f'    winnow_check("{t}", data.data(), data.size());\n'
-            f"}}\nSTITCH_ENDPOINT({stub_name(t)});\n" for t in targets))
+    lines = [
+        "-- Written by gen from Lean/Fuzz.lean's targets. Do not edit: change the targets and run it again.",
+        "import Stitch",
+        "open Stitch",
+        "",
+        "/-- `checkForeign` exported by `Lean/Fuzz.lean` (linked via `[lean] extra_modules = [\"Fuzz\"]`). -/",
+        '@[extern "winnow_fuzz_check"]',
+        "opaque winnowFuzzCheck (name : String) (data : ByteArray) : IO String",
+        "",
+        "private def runTarget (target : String) (data : ByteArray) : Stub Unit := do",
+        "  let said ← winnowFuzzCheck target data",
+        '  require (!said.isEmpty) "refused"',
+        '  if said != "+" then',
+        '    check false s!"{target}: {said}"',
+        "",
+    ]
+    for t in targets:
+        tn = type_name(t)
+        sn = stub_name(t)
+        lines += [
+            f"structure Dt{tn}",
+            f'instance : DataType Dt{tn} := ⟨"{tn}", none⟩',
+            f'endpoint {sn} (data : Bytes {MAX_INPUT} Dt{tn}) := runTarget "{t}" data.val',
+            "",
+        ]
+    (HARNESS / "Targets.lean").write_text("\n".join(lines))
     print(f"gen: {len(targets)} targets")
 
 

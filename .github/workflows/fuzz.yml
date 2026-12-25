@@ -1,10 +1,8 @@
 name: Fuzz
-# Winnow (winnowwallet/winnow-lean, at the revision stitch.toml names) under STITCH++: the Lean built for Linux in
-# Docker with the fuzzer's instrumentation, then ten minutes of fuzzing on a fresh corpus. Any finding fails the
-# run, and the programs that made it are kept.
-#
-# It runs each week, so that a change to the wallet is fuzzed within the week it lands; by hand, with a revision
-# of the wallet to build; and on every change here.
+# Winnow (winnowwallet/winnow-lean, at the revision stitch.toml names) under native STITCH++ --lang lean:
+# Lean builds in Docker with its own toolchain (/src/Lean/lean-toolchain), stitch-build compiles the
+# generated C with selective SanitizerCoverage (`no_instrument`), then ten minutes of fuzzing on a fresh
+# corpus. Any finding fails the run, and the programs that made it are kept.
 on:
   pull_request:
   push:
@@ -22,7 +20,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: fuzz-${{ github.event.pull_request.number || github.ref }}
+  group: fuzz-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   fuzz:
@@ -31,12 +29,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: STITCH++, the release stitch.toml pins
+      - name: STITCH++ (--lang lean)
         run: |
-          version="$(sed -n 's/^stitch_version *= *"\(.*\)".*/\1/p' stitch.toml)"
-          pipx install "stitch-fuzz==$version"
-          stitch setup --lang cpp
-      - name: Build the Lean for Linux and the harness
+          git clone --depth 1 --branch lean https://github.com/posix4e/STITCHplusplus.git /tmp/stitchplusplus
+          pip install /tmp/stitchplusplus/cli
+          stitch setup --lang lean
+      - name: Build the Lean library and native Lean harness
         run: stitch build ${{ inputs.rev && format('--rev {0}', inputs.rev) || '' }}
       - name: Check the harness
         run: stitch check
