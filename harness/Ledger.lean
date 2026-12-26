@@ -168,7 +168,11 @@ endpoint ledger_reassembler_feed (st : Borrow ReassemblerState) (frame : Bytes 2
       f1.set! 2 (seq &&& 0xFF).toUInt8
     else frame.val
   match cur.r.receive f with
-  | .error e => bail (ledgerErrName e)
+  | .error e =>
+    check e.integrityFault?.isNone "Reassembler transport framing error was misclassified as integrity fault"
+    if cur.r.expected.isSome && f.size == 3 && f[0]! == BluetoothFraming.tag then
+      check (e matches .transport _) "Empty continuation frame did not fail with .transport"
+    bail (ledgerErrName e)
   | .ok (next, reply) =>
     let promised :=
       match cur.promised with
@@ -184,15 +188,15 @@ endpoint ledger_reassembler_feed (st : Borrow ReassemblerState) (frame : Bytes 2
         check (Response.parse bytes).isOk "Response.parse failed on >=2-byte reassembled reply"
       st.set {}
     | none =>
+      check (cur.r.nextSequence < 0xFFFF) "Reassembler allowed incomplete continuation at seq 0xFFFF (wraparound)"
+      check (next.nextSequence.toNat == cur.r.nextSequence.toNat + 1)
+        "Reassembler did not advance nextSequence by exactly 1"
       if let some p := promised then
         check (next.expected == some p)
           "Reassembler changed expected length mid-message (sequence wraparound or duplicate seq 0)"
-      -- An in-flight message with expected > 0 that accepts a 0-payload continuation frame makes
-      -- zero progress and enables unbounded frame spinning until UInt16 sequence wraparound.
-      if cur.r.expected.isSome then
-        if next.buffer.size == cur.r.buffer.size then
-          log s!"seq={cur.r.nextSequence}, frame_size={f.size}, expected={cur.r.expected}, buf={cur.r.buffer.size}"
-          check false "Reassembler accepted zero-payload continuation frame without advancing buffer"
+      -- Every incomplete frame MUST strictly advance buffer.size (no zero-payload spinning).
+      check (next.buffer.size > cur.r.buffer.size)
+        "Reassembler accepted incomplete frame without advancing buffer"
       st.set { r := next, promised, framesInMsg := cur.framesInMsg + 1 }
 
 endpoint ledger_router_new : Stub (New RouterState) :=
@@ -243,10 +247,13 @@ endpoint ledger_version_grammar (s1 : Str 80) (s2 : Str 80) (target_id : UInt32)
   let appV1 := Firmware.bitcoinAppVerdict s1.val
   match v1 with
   | none =>
-    check (osV1 == .unreadable) "verdictOf did not return unreadable for unparseable OS version"
+    check (osV1 == .unreadable && !osV1.allowsPairing)
+      "verdictOf did not fail closed on unparseable OS version"
     check (appV1 == .unreadable && !appV1.allowsBitcoinApp)
       "bitcoinAppVerdict did not fail closed on unparseable version"
   | some a =>
+    check (s1.val.length ≤ Firmware.maximumVersionLength)
+      "Version.parse? accepted string longer than maximumVersionLength"
     check (!a.older a) "Version.older is not irreflexive"
     -- Canonical `.text` must always parse back cleanly.
     check (Firmware.Version.parse? a.text == some { a with pre := false })
@@ -260,11 +267,12 @@ endpoint ledger_version_grammar (s1 : Str 80) (s2 : Str 80) (target_id : UInt32)
         if appV1 == .current then
           check (Firmware.bitcoinAppVerdict s2.val == .current)
             "bitcoinAppVerdict is not monotonic with Version.older"
-    -- Check `SignerFirmware` writer-vs-reader containment whenever the firmware/app gate accepts `s1`.
+    -- Check `SignerFirmware` writer-vs-reader containment whenever the firmware/app gate accepts `s1`
+    -- (including `.unlisted` future models as well as `.current`).
     let fw : DeviceFirmware := { targetID := tid, os := s1.val }
     use (osV1.sentence fw)
     use (appV1.bitcoinAppSentence { name := "Bitcoin", version := s1.val })
-    if osV1 == .current then
+    if osV1.allowsPairing then
       let rec_ : SignerFirmware := { targetID := tid, os := s1.val, bitcoinApp := none, checkedAt := 1000.0 }
       match SignerFirmware.ofJV rec_.toJV with
       | .error e =>
@@ -280,6 +288,22 @@ endpoint ledger_version_grammar (s1 : Str 80) (s2 : Str 80) (target_id : UInt32)
         check false "accepted Bitcoin app version produces SignerFirmware that SignerFirmware.ofJV refuses"
       | .ok again =>
         check (again == rec_) "SignerFirmware JSON round-trip altered Bitcoin app record"
+  -- Also exercise `SignerRecord.tampered` JSON bounds & kind containment.
+  let ledgerRec : SignerRecord :=
+    { id := "s-1", kind := .ledger, name := "Nano X", keys := #["k"], masterFingerprint := some 0x11223344,
+      addedAt := 1000.0, tampered := if s1.val.isEmpty then none else some s1.val }
+  match SignerRecord.ofJV ledgerRec.toJV with
+  | .ok again =>
+    check (again == ledgerRec) "SignerRecord tampered round-trip altered record"
+    check (s1.val.length ≤ SignerRecord.maximumTamperedLength) "SignerRecord.ofJV accepted overlong tampered reason"
+  | .error _ =>
+    check (s1.val.length > SignerRecord.maximumTamperedLength)
+      "SignerRecord.ofJV rejected valid-length tampered reason on Ledger record"
+  if !s1.val.isEmpty then
+    let keysTampered : SignerRecord :=
+      { id := "s-2", kind := .keys, name := "Bob", keys := #["k"], addedAt := 1000.0, tampered := some s1.val }
+    check (!(SignerRecord.ofJV keysTampered.toJV).isOk)
+      "SignerRecord.ofJV accepted tampered field on non-Ledger .keys record"
 
 /-- Feed hostile/fuzzed APDU responses into the two-stage `Client.readFirmware` and
 `Client.readBitcoinApp` handshakes, then verify accepted readings survive `SignerFirmware`
@@ -652,14 +676,31 @@ endpoint ledger_sign_and_finalize (sess : Borrow LedgerSession) (percent : Betwe
         TestKit.Stitch.broken "Ledger finalized transaction verified with a flipped signature bit"
 
 /-- Hostile MITM Ledger device: intercepts `Simulator` exchanges during `register`, `displayAddress`,
-or `sign` and injects bit flips, truncations, bad status words, extra yields, swapped addresses, or
-arbitrary `0xE000` callback commands. Verifies fail-closed security invariants. -/
-endpoint ledger_hostile_device (sess : Borrow LedgerSession) (op : Pick 3) (attack : Pick 7)
+`sign`, `signerExpression` (including leaked `xprv` vs wrong-network `xpub`), or `readFirmware`
+(including conflicting `BOLOS` vs `osVersion` strings), and verifies both fail-closed security
+invariants and `LedgerError.integrityFault?` classification soundness. -/
+endpoint ledger_hostile_device (sess : Borrow LedgerSession) (op : Pick 5) (attack : Pick 7)
     (target_round : Between 0 40) (byte_idx : Between 0 255) (bit : Between 0 7) (inject : Bytes 128) := do
   let s := sess.val
   let targetR := target_round.val.toNat
   let bIdx := byte_idx.val.toNat
   let bMask : UInt8 := (1 : UInt8) <<< bit.val.toNat.toUInt8
+  let checkFaultClassifier (e : LedgerError) : Stub Unit := do
+    match e with
+    | .transport _ | .deviceLocked | .appNotOpen | .rejectedOnDevice | .status _ =>
+      check e.integrityFault?.isNone "operational/transport LedgerError misclassified as integrity fault"
+    | .protocolViolation reason =>
+      if reason != "a command longer than one APDU" then
+        check e.integrityFault?.isSome "device protocolViolation was not classified as integrity fault"
+    | .mismatch reason =>
+      let isActive :=
+        reason == "the Ledger gave two different firmware versions"
+        || reason == "the registered policy is not the one this phone sent"
+        || reason == "the Ledger derives a different first address"
+        || reason == "the Ledger shows a different address"
+        || reason == "a Ledger signature does not verify"
+      check (e.integrityFault?.isSome == isActive)
+        s!"mismatch integrityFault? classification disagreed for: {reason}"
   let hostileExchange : ByteArray → StateT (Simulator × Nat) (Except LedgerError) ByteArray := fun apdu => do
     let (sim, round) ← get
     let (sim', reply) := sim.exchange apdu
@@ -679,20 +720,22 @@ endpoint ledger_hostile_device (sess : Borrow LedgerSession) (op : Pick 3) (atta
       return inject.val ++ ByteArray.mk #[0xE0, 0x00]
     | 4 => -- Inject arbitrary 0x10 yield command with fuzzed signature payload
       return ByteArray.mk #[0x10] ++ inject.val ++ ByteArray.mk #[0xE0, 0x00]
-    | 5 => -- Return arbitrary status word
+    | 5 => -- Return arbitrary status word (including 0x6985 / 0x5515 / 0x6E00)
       let sw0 := inject.val[0]?.getD 0x69
       let sw1 := inject.val[1]?.getD 0x85
       return ByteArray.mk #[sw0, sw1]
     | _ => -- Replace entire reply with raw fuzzed bytes
       return inject.val
-  let runHostile {α} (p : Ledger.Program α) : Except LedgerError α :=
-    ((p.run hostileExchange).run (s.sim, 0)).map (·.1)
+  let runHostile {α} (p : Ledger.Program α) (sim0 : Simulator := s.sim) : Except LedgerError α :=
+    ((p.run hostileExchange).run (sim0, 0)).map (·.1)
   match op.val with
   | 0 => -- Hostile `register`
     let pol ← match WalletPolicy.ofAccount s.policyName s.account with | .ok p => pure p | .error e => bail (ledgerErrName e)
     let expectedAddr ← match s.account.address 0 0 with | .ok a => pure a | .error e => bail e.name
     match runHostile (Multisig.register s.account s.policyName s.registration.masterFingerprint) with
-    | .error e => bail (ledgerErrName e)
+    | .error e =>
+      checkFaultClassifier e
+      bail (ledgerErrName e)
     | .ok reg =>
       check (reg.policyID == pol.id) "hostile register accepted mismatched policyID"
       check (reg.hmac.size == 32) "hostile register accepted non-32-byte HMAC"
@@ -700,10 +743,12 @@ endpoint ledger_hostile_device (sess : Borrow LedgerSession) (op : Pick 3) (atta
   | 1 => -- Hostile `displayAddress`
     let expectedAddr ← match s.account.address 0 0 with | .ok a => pure a | .error e => bail e.name
     match runHostile (Multisig.displayAddress s.account s.registration 0 0) with
-    | .error e => bail (ledgerErrName e)
+    | .error e =>
+      checkFaultClassifier e
+      bail (ledgerErrName e)
     | .ok shown =>
       check (shown == expectedAddr) "hostile displayAddress accepted wrong address"
-  | _ => -- Hostile `sign`
+  | 2 => -- Hostile `sign`
     let script ← match s.account.scriptPubKey 0 0 with | .ok sc => pure sc | .error e => bail e.name
     let coin : WalletUTXO :=
       { txid := ByteArray.mk (Array.replicate 32 0x72), vout := 0, amount := 150_000,
@@ -713,8 +758,12 @@ endpoint ledger_hostile_device (sess : Borrow LedgerSession) (op : Pick 3) (atta
       | .error e => bail e.name
     let origTx ← match psbt.unsignedTransaction with | .ok t => pure t | .error e => bail e.name
     match runHostile (Multisig.sign psbt s.account s.registration) with
-    | .error e => bail (ledgerErrName e)
-    | .ok (.error (.ledger e)) => bail (ledgerErrName e)
+    | .error e =>
+      checkFaultClassifier e
+      bail (ledgerErrName e)
+    | .ok (.error (.ledger e)) =>
+      checkFaultClassifier e
+      bail (ledgerErrName e)
     | .ok (.error (.psbt e)) => bail e.name
     | .ok (.error (.signing e)) => bail e.name
     | .ok (.ok (signed, added)) =>
@@ -734,3 +783,107 @@ endpoint ledger_hostile_device (sess : Borrow LedgerSession) (op : Pick 3) (atta
           | .ok verifiedKeys =>
             check (verifiedKeys.contains sigId.publicKey)
               "hostile sign accepted an unverified Taproot script-path signature"
+  | 3 => -- Hostile `signerExpression`: leaked xprv MUST be integrityFault, wrong-network xpub MUST NOT
+    let okSw := ByteArray.mk #[0x90, 0x00]
+    let fpReply := u32BE s.ledgerMaster.fingerprint ++ okSw
+    let path := Multisig.keyPath .signet
+    let derived := path.foldl (fun k step => (k.child step).toOption.getD k) s.ledgerMaster
+    if attack.val == 0 then
+      -- Inject serialized extended private key (`tprv...`): must trigger protocolViolation + integrityFault
+      let tprvReply := (derived.serialized .testnet).toUTF8 ++ okSw
+      match runReplies (Multisig.signerExpression .signet) #[fpReply, tprvReply] with
+      | .ok _ => check false "signerExpression accepted a private key (tprv)"
+      | .error e =>
+        checkFaultClassifier e
+        check e.integrityFault?.isSome "leaked private key (tprv) was not flagged as an integrity fault"
+    else if attack.val == 1 then
+      -- Inject wrong-network `xpub...` on signet: must be operational mismatch, NOT integrityFault
+      let xpubReply := (derived.neutered.serialized .mainnet).toUTF8 ++ okSw
+      match runReplies (Multisig.signerExpression .signet) #[fpReply, xpubReply] with
+      | .ok _ => check false "signerExpression accepted mainnet xpub on signet"
+      | .error e =>
+        checkFaultClassifier e
+        check e.integrityFault?.isNone "wrong-network xpub was falsely flagged as an integrity fault"
+    else
+      match runHostile (Multisig.signerExpression .signet) with
+      | .error e =>
+        checkFaultClassifier e
+        bail (ledgerErrName e)
+      | .ok (expr, fp) =>
+        check (!expr.isEmpty && fp == s.ledgerMaster.fingerprint)
+          "hostile signerExpression returned unexpected fingerprint"
+  | _ => -- Hostile `readFirmware` on home screen (including conflicting BOLOS vs osVersion strings)
+    let homeSim := s.sim.atHome (opens := false)
+    match runHostile Client.readFirmware homeSim with
+    | .error e =>
+      checkFaultClassifier e
+      bail (ledgerErrName e)
+    | .ok (.home fw) =>
+      if (Firmware.verdict fw).allowsPairing then
+        let rec_ : SignerFirmware := { targetID := fw.targetID, os := fw.os, checkedAt := 1000.0 }
+        check (SignerFirmware.ofJV rec_.toJV).isOk
+          "hostile readFirmware passed allowsPairing with unpersistable SignerFirmware"
+    | .ok (.inApp _ _) => pure ()
+
+/-- Verify `Multisig.singleDeviceSpend?` is sound and complete across flat, timelocked recovery,
+and nested Taproot `MultisigAccount` topologies against actual Taproot leaf thresholds & signing. -/
+endpoint ledger_single_device_spend (topology : Pick 6) (threshold_pick : Between 1 3)
+    (rec_mode : Pick 3) (rec_thresh : Between 1 2) (rec_blocks : Between 1 65535) := do
+  let ledgerMaster ← TestKit.master (n := IO) 0xB2
+  let fp := ledgerMaster.fingerprint
+  let sim0 := Simulator.new ledgerMaster .signet
+  let ((ledgerKey, _), _) ← match runSim (Multisig.signerExpression .signet) sim0 with
+    | .ok r => pure r
+    | .error e => check false s!"Simulator signerExpression failed: {ledgerErrName e}"; bail "unreachable"
+  let k0 ← cachedKeyExpression 0xA1
+  let k1 ← cachedKeyExpression 0xC3
+  let k2 ← cachedKeyExpression 0xD4
+  let k3 ← cachedKeyExpression 0xD5
+  let blocks := rec_blocks.val.toNat.toUInt32
+  let t : Int := threshold_pick.val.toNat
+  let rt : Int := rec_thresh.val.toNat
+  let recPlan : Option MultisigAccount.RecoveryPlan := match rec_mode.val with
+    | 0 => none
+    | 1 => some (.fewerSigners rt blocks)
+    | _ => some (.separateKeys 1 #[k3] blocks)
+  let descRes : MAM Descriptor := match topology.val with
+    | 0 => MultisigAccount.makeDescriptor (min t 2) #[k0, ledgerKey] recPlan .signet
+    | 1 => MultisigAccount.makeDescriptor t #[k0, ledgerKey, k1] recPlan .signet
+    | 2 => MultisigAccount.makeNestedDescriptor
+        #[.all #[k0, ledgerKey], .all #[k1], .all #[k2]] (min t 3) recPlan .signet
+    | 3 => MultisigAccount.makeNestedDescriptor
+        #[.all #[k0, k1], .all #[ledgerKey], .all #[k2]] (min t 3) recPlan .signet
+    | 4 => MultisigAccount.makeNestedDescriptor
+        #[{ keys := #[k0, ledgerKey, k1], threshold := 2 }, .all #[k2]] (min t 2) recPlan .signet
+    | _ => MultisigAccount.makeNestedDescriptor
+        #[.all #[k0, ledgerKey], .all #[k1, k2]] (min t 2) recPlan .signet
+  let desc ← match descRes with
+    | .ok d => pure d
+    | .error e => bail e.name
+  let account ← match MultisigAccount.make desc .signet with
+    | .ok a => pure a
+    | .error e => check false s!"makeDescriptor accepted descriptor refused by make: {e.name}"; bail "unreachable"
+  let alone := Multisig.singleDeviceSpend? account fp
+  -- Independent ground-truth oracle over every leaf script in the Taproot tree.
+  let leafAlone (keys : Array Descriptor.SingleKey) (thresh : Int) : Bool :=
+    let count : Int := Int.ofNat (keys.foldl (fun n k => if k.origin.any (·.fingerprint == fp) then n + 1 else n) 0)
+    thresh ≤ count
+  let expectedImmediate := account.signersLeaves.any (fun l => leafAlone l.keys l.threshold)
+  let expectedRec := (account.recoveryLeaves.find? (fun r => leafAlone r.keys r.threshold)).map (·.blocks)
+  let expected : Option (Option UInt32) :=
+    if expectedImmediate then some none else expectedRec.map some
+  check (alone == expected)
+    s!"singleDeviceSpend? disagreed with Taproot leaf oracle: got {repr alone}, expected {repr expected}"
+  -- Semantic signing oracle: when `alone == none`, signing solely with `ledgerMaster` MUST NEVER finalize!
+  if alone.isNone then
+    let script ← match account.scriptPubKey 0 0 with | .ok sc => pure sc | .error e => bail e.name
+    let coin : WalletUTXO :=
+      { txid := ByteArray.mk (Array.replicate 32 0x73), vout := 0, amount := 120_000,
+        scriptPubKey := script, chain := .receive, index := 0, height := 100 }
+    let tip : UInt32 := 100 + blocks + 1
+    let owned : Array MultisigAccount.OutputCoordinate := #[{ choice := 1, index := 0 }]
+    for path in account.signersPaths ++ account.recoveryPaths do
+      if let .ok psbt := account.createSpend #[coin] #[{ amount := 60_000, scriptPubKey := TestKit.destination }] 0 2.0 tip path then
+        if let .ok signed := account.sign psbt ledgerMaster #[coin] owned tip TestKit.aux0 then
+          check (!(account.finalizeSpend signed #[coin] owned tip).isOk)
+            "Ledger alone finalized a spend on an account where singleDeviceSpend? returned none"

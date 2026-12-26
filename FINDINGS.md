@@ -2,12 +2,13 @@
 
 Two rounds are recorded here:
 
-- **2026-12-25 (current):** native `STITCH++ --lang lean` (104 endpoints, 14 object types, 31 datatypes) on `winnow-lean v0.9.46` (`b1e42535decd`, toolchain `leanplusplus/lean4:v4.38.0-lnpp.3`), adding full stateful harnesses for `Winnow.Ledger` (9 modules, 1,724 LOC), static nested quorums (`Members` / `makeNestedDescriptor` / `members` / `recoveryMemberCount` / `policySummary`), pure-xpub SegWit v0 accounts (`wsh_xpub_account`), and `Wallet.open` (`wallet_reopen`).
+- **2026-12-26 (post-fix verification):** `winnow-lean` branch `ledger-integrity-hardening` (`61073d1`, fixing Findings #7 and #8 plus adding `LedgerError.integrityFault?`, persistent `SignerRecord.tampered` quarantine, and `Multisig.singleDeviceSpend?`), verified with 105 native `--lang lean` endpoints (`0` crashes across 77,236 programs / 592,420 calls).
+- **2026-12-25 (`v0.9.46` discovery round):** native `STITCH++ --lang lean` (104 endpoints, 14 object types, 31 datatypes) on `winnow-lean v0.9.46` (`b1e42535decd`, toolchain `leanplusplus/lean4:v4.38.0-lnpp.3`), adding full stateful harnesses for `Winnow.Ledger` (9 modules, 1,724 LOC), static nested quorums (`Members` / `makeNestedDescriptor` / `members` / `recoveryMemberCount` / `policySummary`), pure-xpub SegWit v0 accounts (`wsh_xpub_account`), and `Wallet.open` (`wallet_reopen`).
 - **2026-11-27 (historical):** legacy `stitch-fuzz==0.2.0` C++ bridge on `winnow-lean` commits `8218927` / `15725bb`.
 
 Every finding was re-run outside the fuzzer against `winnow-lean`'s own code.
 
-| # | Finding | Surface | Status on `v0.9.46` |
+| # | Finding | Surface | Status (`v0.9.46` → `61073d1`) |
 |---|---|---|---|
 | 1 | After a block with an overpaying spend of its coins, the wallet cannot open the state it wrote | `Wallet.recordConfirmedHistory` / `WalletState.ofJV` | fixed (`anOverpayingSpendLeavesAReadableState`) |
 | 2 | A pending send whose coin a reorganisation took away still counts its change | `Wallet.rewindCoins` / `Wallet.rollBack` | fixed (`aPendingSendOfAFallenCoin`) |
@@ -15,8 +16,8 @@ Every finding was re-run outside the fuzzer against `winnow-lean`'s own code.
 | 4 | A Taproot account without a recovery leaf reviews a PSBT that has no transaction | `MultisigAccount.spendPath` / `reviewSpend` | fixed (`reviewRefusals`) |
 | 5 | A payment to the wallet's own address is counted one way before its first block and another after a reorganisation | `Wallet.commit` vs. `Wallet.rewindCoins` | **open** (re-verified on `v0.9.46`) |
 | 6 | A `version` message whose user agent is not UTF-8 expands past the 256-byte cap via `U+FFFD` replacement | `VersionMessage.decode` / `serialized` | **open** (re-verified on `v0.9.46`; `IO/Census.lean:128` trace resolved) |
-| 7 | Ledger firmware / Bitcoin app version strings > 32 ASCII bytes pass pairing checks and `SignerFirmware.toJV` but fail `SignerFirmware.ofJV` on reload | `Client.readFirmware` / `readBitcoinApp` / `Firmware` vs. `SignerFirmware.ofJV` | **open** (new on `v0.9.46`) |
-| 8 | Ledger BLE `Reassembler.receive` accepts 3-byte zero-payload continuation frames, enabling `UInt16` sequence wraparound that overwrites `expected` while keeping stale `buffer` bytes | `BluetoothFraming.Reassembler.receive` | **open** (new on `v0.9.46`) |
+| 7 | Ledger firmware / Bitcoin app version strings > 32 ASCII bytes pass pairing checks and `SignerFirmware.toJV` but fail `SignerFirmware.ofJV` on reload | `Client.readFirmware` / `readBitcoinApp` / `Firmware` vs. `SignerFirmware.ofJV` | **fixed in `61073d1`** (found on `v0.9.46`) |
+| 8 | Ledger BLE `Reassembler.receive` accepts 3-byte zero-payload continuation frames, enabling `UInt16` sequence wraparound that overwrites `expected` while keeping stale `buffer` bytes | `BluetoothFraming.Reassembler.receive` | **fixed in `61073d1`** (found on `v0.9.46`) |
 
 ---
 
@@ -64,7 +65,7 @@ The same pending transaction is counted as `599,692` before confirmation and `99
 
 ---
 
-## 7. Accepted Ledger firmware / Bitcoin app version strings fail `SignerFirmware.ofJV` (new, open)
+## 7. Accepted Ledger firmware / Bitcoin app version strings fail `SignerFirmware.ofJV` (found on `v0.9.46`, fixed in `61073d1`)
 
 - **Where:** `Client.lengthPrefixedText` (`Lean/Winnow/Ledger/Firmware.lean:212-217`) accepts up to 255 ASCII bytes; `Firmware.Version.parse?` (`Firmware.lean:49-56`) splits on `"-"` and ignores arbitrary-length suffixes; `Verdict.allowsPairing` (`Firmware.lean:156`) returns `true` for `.current`, `.unlisted`, and `.unreadable`; `Verdict.allowsBitcoinApp` (`Firmware.lean:162`) returns `true` for `.current` (including suffixes like `"2.6.1-..."`). `pairLedger` (`LeanApp/WinnowApp/Real/Multisig.lean:797`) persists both strings through `SignerFirmware.toJV`, but `SignerFirmware.ofJV` (`Lean/Winnow/Wallet/SignerRecord.lean:48`) rejects `os.length > 32` or `bitcoinApp.length > 32` as `dataCorrupted`.
 - **Found by:** `ledger_firmware_handshake` (`ledger-proto:c2`, 20 saved crashes, 1,211 crashing execs in 120s).
@@ -95,9 +96,11 @@ The same pending transaction is counted as `599,692` before confirmation and `99
   SignerStore JSON written (260 bytes), read back: refused (dataCorrupted)
 ```
 
+- **Fix (`61073d1` on `ledger-integrity-hardening`):** Added `Firmware.maximumVersionLength := 32`, bounded printable-ASCII length checking at the top of `Firmware.Version.parse?`, and changed `Verdict.allowsPairing .unreadable` to `false` (while keeping `.unlisted` valid-semver models pairable). Re-running `findings/ledger-firmware-version-over-32.lean` now rejects all three cases (`allowsPairing=false` on cases 1 & 2, `allowsBitcoinApp=false` on case 3).
+
 ---
 
-## 8. BLE `Reassembler.receive` accepts zero-payload continuation frames and wraps `UInt16` sequence numbers (new, open)
+## 8. BLE `Reassembler.receive` accepts zero-payload continuation frames and wraps `UInt16` sequence numbers (found on `v0.9.46`, fixed in `61073d1`)
 
 - **Where:** `BluetoothFraming.Reassembler.receive` (`Lean/Winnow/Ledger/Framing.lean:59-72`). It checks `frame.size ≥ 3` and `sequence == r.nextSequence` (`nextSequence : UInt16`), but never requires a continuation frame (`sequence != 0`) to carry at least 1 payload byte (nor guards `nextSequence` against wraparound from `0xFFFF` to `0`).
 - **Found by:** `ledger_reassembler_feed` (`ledger-proto:c1`, 20 saved crashes, 31 crashing execs in 120s).
@@ -124,6 +127,23 @@ after wrapped seq=0 (promises 6 bytes, sends 'EF'): expected=none, reply=(some [
 ```
 
 (`#[65, 66, 67, 68, 69, 70]` is `"ABCDEF"`.)
+
+- **Fix (`61073d1` on `ledger-integrity-hardening`):** `BluetoothFraming.Reassembler.receive` now rejects empty continuation frames (`sequence != 0` with empty payload), empty first frames promising `want > 0`, and incomplete frames at `sequence == 0xFFFF` before incrementing `nextSequence`. Re-running `findings/ledger-ble-zero-payload-wraparound.lean` now fails closed immediately at `seq=1` (`LedgerError.transport "an empty continuation frame"`).
+
+---
+
+## 2026-12-26 post-fix verification campaigns (`61073d1`, 105 endpoints)
+
+After fixing Findings #7 and #8 and adding hardware-integrity fault classification (`LedgerError.integrityFault?`), persistent `SignerRecord.tampered` quarantine, and generalized single-device spendability (`Multisig.singleDeviceSpend?`), we expanded `harness/Ledger.lean` to 105 total endpoints (adding `ledger_single_device_spend` and extending `ledger_reassembler_feed`, `ledger_version_grammar`, and `ledger_hostile_device` across `register`, `displayAddress`, `sign`, `signerExpression` `xprv`/wrong-network `xpub`, and `readFirmware`) and ran fresh verification campaigns against `61073d1`:
+
+| Campaign | Target slice | Elapsed | Workers | Programs | Calls | Exec/s | Edges | Corpus | Saved crashes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ledger-proto-fixed` | 9 BLE/APDU/firmware/Merkle-jail endpoints | 120.8s | 4 | 76,915 | 590,789 | 638.0 | 3,267 | 1,684 | **0** (was 40) |
+| `ledger-signing-fixed` | `session_new`, `display_address`, `sign_and_finalize`, `hostile_device`, `single_device_spend` | 459.8s | 2 | 321 | 1,631 | 1.0 | 11,634 | 139 | **0** |
+
+Per-endpoint highlights (`0` crashes, `0` timeouts across every endpoint):
+- `ledger-proto-fixed`: `ledger_reassembler_feed` 56,957 calls (22,346 ok, 34,611 transport bail), `ledger_version_grammar` 35,574 calls (all ok, incl. `SignerRecord.tampered` JSON bounds/kind checks), `ledger_firmware_handshake` 41,667 calls (15,201 ok), `ledger_jail_cmd` 131,023 calls (47,442 ok).
+- `ledger-signing-fixed`: `ledger_session_new` 518 calls (all ok), `ledger_display_address` 365 calls (all ok), `ledger_sign_and_finalize` 291 calls (147 ok), `ledger_hostile_device` 265 calls (200 ok, 65 bail — checking `integrityFault?` soundness across all 5 operations), `ledger_single_device_spend` 192 calls (173 ok, 19 bail — checking `singleDeviceSpend?` against Taproot leaf scripts and `finalizeSpend`).
 
 ---
 
