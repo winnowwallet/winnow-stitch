@@ -1,7 +1,12 @@
 # Stock upstream Lean 4 (leanprover/lean4:v4.35.0) native arm64/amd64 configuration against
 # winnowwallet/winnow-lean tag v0.9.45 (commit 6d469cff12a9db29738c9d3e0a37cb453359392a).
+#
+# Required harness revision: commit 4c52a02 (later harness revisions reference post-v0.9.46
+# hardening APIs not present in v0.9.45).
+#
 # Usage:
-#   cp stitch-stock-v0945.toml stitch.toml   # (or pass in a clean copy with discovery harness 4c52a02)
+#   git checkout 4c52a02 -- harness/
+#   cp stitch-stock-v0945.toml stitch.toml
 #   stitch build
 #   ONLY="ledger_frame_roundtrip,ledger_reassembler_new,ledger_reassembler_feed,ledger_router_new,ledger_router_recv,ledger_version_grammar,ledger_firmware_handshake,ledger_jail_new,ledger_jail_cmd,ledger_frames,ledger_commands"
 #   stitch fuzz --name ledger-proto-v0945-11 --secs 60 --jobs 4 --only "$ONLY" --fresh --foreground

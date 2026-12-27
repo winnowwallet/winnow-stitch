@@ -2,16 +2,18 @@
 """Reproducible byte-target baseline for `ledger-frames` (from winnow-lean Lean/Fuzz.lean + TestKit/Fuzz.lean).
 
 Implements the exact SplitMix64 RNG, byte mutator (`TestKit.Fuzz.mutate`), and `ledger-frames` check
-augmented with the continuation-frame progress assertion (`expected.isSome && next.buffer.size == cur.buffer.size`)
+augmented with the continuation-frame progress assertion (`reply.isNone && cur.expected.isSome && next.buffer.size == cur.buffer.size`)
 against the unpatched v0.9.45 `BluetoothFraming.Reassembler.receive`.
 
-Measures two configurations across 1,000 iterations/seed (matching Winnow's CI budget):
+Measures three configurations across 1,000 and 10,000 iterations/seed (Winnow's CI budget is 10,000):
   1. With the 3 original seeds (including the hand-written 2-frame seed `0500000003aabb050001cc`):
-     seeds 1..5 (detailed) and seeds 1..300 (full rediscovery probability).
+     seeds 1..5 (detailed) and seeds 1..300.
   2. Without the hand-written 2-frame seed (only empty + 1-frame seed `0500000004deadbeef`):
-     seeds 1..100 (tests whether random byte mutation discovers a 2-frame sequence from scratch).
+     seeds 1..100.
+  3. Without the hand-written 2-frame seed, WITH header stamping (`tag = 0x05`, big-endian `nextSequence`,
+     matching `guided = true` in `ledger_reassembler_feed`): seeds 1..100.
 """
-import json, os
+import json, os, platform
 
 MASK64 = (1 << 64) - 1
 
@@ -100,7 +102,7 @@ def receive_unpatched(expected, buf: bytes, next_seq: int, frame: bytes):
         return (exp, new_buf, new_seq, None)
     return (None, b"", 0, new_buf[:exp])
 
-def run_target(seeds, seed_val: int, iterations: int = 1000):
+def run_target(seeds, seed_val: int, iterations: int = 10000, stamp_header: bool = False):
     rng = Rng(seed_val)
     cont_hits = 0
     first_hit = None
@@ -113,6 +115,8 @@ def run_target(seeds, seed_val: int, iterations: int = 1000):
             length = min(len(data) - offset, 3 + rng.index(20))
             frame = data[offset:offset + length]
             offset += length
+            if stamp_header and len(frame) >= 3:
+                frame = bytes([0x05, (next_seq >> 8) & 0xFF, next_seq & 0xFF]) + frame[3:]
             res = receive_unpatched(exp, buf, next_seq, frame)
             if res is not None:
                 n_exp, n_buf, n_seq, reply = res
@@ -134,25 +138,39 @@ SEEDS_NO_2FRAME = [
 ]
 
 if __name__ == "__main__":
-    out = {}
+    out = {
+        "meta": {
+            "platform": platform.platform(),
+            "machine": platform.machine(),
+            "python": platform.python_version(),
+            "ci_budget_iterations": 10000,
+        }
+    }
     for iters in (1000, 10000):
         k = f"iters_{iters}"
         s15 = []
         for s in range(1, 6):
-            fh, ch = run_target(SEEDS_FULL, s, iters)
+            fh, ch = run_target(SEEDS_FULL, s, iters, stamp_header=False)
             s15.append({"seed": s, "first_hit_iter": fh, "total_hits": ch})
         hits_300 = 0
         firsts_300 = []
         for s in range(1, 301):
-            fh, _ = run_target(SEEDS_FULL, s, iters)
+            fh, _ = run_target(SEEDS_FULL, s, iters, stamp_header=False)
             if fh is not None:
                 hits_300 += 1
                 firsts_300.append(fh)
         hits_no2 = 0
         for s in range(1, 101):
-            fh, _ = run_target(SEEDS_NO_2FRAME, s, iters)
+            fh, _ = run_target(SEEDS_NO_2FRAME, s, iters, stamp_header=False)
             if fh is not None:
                 hits_no2 += 1
+        hits_no2_stamped = 0
+        firsts_stamped = []
+        for s in range(1, 101):
+            fh, _ = run_target(SEEDS_NO_2FRAME, s, iters, stamp_header=True)
+            if fh is not None:
+                hits_no2_stamped += 1
+                firsts_stamped.append(fh)
         out[k] = {
             "with_2frame_seed_1_to_5": s15,
             "with_2frame_seed_1_to_300": {
@@ -163,6 +181,12 @@ if __name__ == "__main__":
                 "max_first_hit": max(firsts_300) if firsts_300 else None,
             },
             "without_2frame_seed_1_to_100": {"seeds": 100, "seeds_hitting": hits_no2},
+            "without_2frame_seed_header_stamped_1_to_100": {
+                "seeds": 100,
+                "seeds_hitting": hits_no2_stamped,
+                "median_first_hit": sorted(firsts_stamped)[len(firsts_stamped)//2] if firsts_stamped else None,
+                "max_first_hit": max(firsts_stamped) if firsts_stamped else None,
+            },
         }
     print(json.dumps(out, indent=2))
     dest = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "results", "ledger_frames_baseline.json")

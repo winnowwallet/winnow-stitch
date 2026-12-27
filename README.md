@@ -7,7 +7,7 @@ written directly in Lean 4, zero C++ bridge glue).
 
 This repository is the harness: the build, the native Lean stubs (105 endpoints, 14 object types, 31 datatypes),
 the seeds, and what was found. The wallet is [winnowwallet/winnow-lean](https://github.com/winnowwallet/winnow-lean),
-fetched at the revision `stitch.toml` names (`61073d1` / `v0.9.46` + Ledger hardening, on `leanplusplus/lean4:v4.38.0-lnpp.3`).
+fetched at the revision `stitch.toml` names (`afd9fac` on branch `ledger-integrity-hardening`, `leanplusplus/lean4:v4.38.0-lnpp.3`).
 
 Five families of stubs live under `harness/`:
 
@@ -63,3 +63,19 @@ stitch cov --no-html                # coverage of Lean's generated C IR
 ```
 
 After a change to `Fuzz.lean`'s targets, seeds, or tokens: `stitch build --image-only && stitch shell python3 gen`.
+
+## Stock Lean 4 (`v4.35.0`) reproduction (`v0.9.45`)
+
+To reproduce the native `linux/arm64` stock `leanprover/lean4:v4.35.0` campaigns against `v0.9.45` (`6d469cf`)
+without the compiler fork, check out the `4c52a02` discovery harness first and copy `stitch-stock-v0945.toml`:
+
+```sh
+git checkout 4c52a02 -- harness/
+cp stitch-stock-v0945.toml stitch.toml
+stitch build
+ONLY="ledger_frame_roundtrip,ledger_reassembler_new,ledger_reassembler_feed,ledger_router_new,ledger_router_recv,ledger_version_grammar,ledger_firmware_handshake,ledger_jail_new,ledger_jail_cmd,ledger_frames,ledger_commands"
+stitch fuzz --name ledger-proto-v0945-11 --secs 60 --jobs 4 --only "$ONLY" --fresh --foreground
+```
+
+Apply `results/v0945_ledger_fix.patch` to a local `v0.9.45` checkout to build and run the patched control.
+Archived results, scripts, crash traces, and the stock `v4.35.0` proof build log live under `results/` and `scripts/`.

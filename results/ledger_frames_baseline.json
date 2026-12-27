@@ -1,4 +1,10 @@
 {
+  "meta": {
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.15.2",
+    "ci_budget_iterations": 10000
+  },
   "iters_1000": {
     "with_2frame_seed_1_to_5": [
       {
@@ -37,6 +43,12 @@
     "without_2frame_seed_1_to_100": {
       "seeds": 100,
       "seeds_hitting": 0
+    },
+    "without_2frame_seed_header_stamped_1_to_100": {
+      "seeds": 100,
+      "seeds_hitting": 100,
+      "median_first_hit": 29,
+      "max_first_hit": 270
     }
   },
   "iters_10000": {
@@ -77,6 +89,12 @@
     "without_2frame_seed_1_to_100": {
       "seeds": 100,
       "seeds_hitting": 0
+    },
+    "without_2frame_seed_header_stamped_1_to_100": {
+      "seeds": 100,
+      "seeds_hitting": 100,
+      "median_first_hit": 29,
+      "max_first_hit": 270
     }
   }
 }
