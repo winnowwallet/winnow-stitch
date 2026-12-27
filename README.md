@@ -7,7 +7,7 @@ written directly in Lean 4, zero C++ bridge glue).
 
 This repository is the harness: the build, the native Lean stubs (105 endpoints, 14 object types, 31 datatypes),
 the seeds, and what was found. The wallet is [winnowwallet/winnow-lean](https://github.com/winnowwallet/winnow-lean),
-fetched at the revision `stitch.toml` names (`afd9fac` on branch `ledger-integrity-hardening`, `leanplusplus/lean4:v4.38.0-lnpp.3`).
+fetched at the revision `stitch.toml` names (`10e886e` on branch `ledger-integrity-hardening`, `leanplusplus/lean4:v4.38.0-lnpp.3`).
 
 Five families of stubs live under `harness/`:
 

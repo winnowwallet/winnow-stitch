@@ -47,7 +47,7 @@
     "without_2frame_seed_header_stamped_1_to_100": {
       "seeds": 100,
       "seeds_hitting": 100,
-      "median_first_hit": 29,
+      "median_first_hit": 27.5,
       "max_first_hit": 270
     }
   },
@@ -93,7 +93,7 @@
     "without_2frame_seed_header_stamped_1_to_100": {
       "seeds": 100,
       "seeds_hitting": 100,
-      "median_first_hit": 29,
+      "median_first_hit": 27.5,
       "max_first_hit": 270
     }
   }

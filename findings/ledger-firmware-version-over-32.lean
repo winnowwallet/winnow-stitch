@@ -53,7 +53,7 @@ store, and is then refused as `dataCorrupted` by `SignerFirmware.ofJV` on reload
 def main : IO Unit := do
   showCase "1. STITCH++ crash input (unreadable 41-char OS)"
     "H3_JCSGZ(Y8h,gD!Bfb<x*RTn&4Q/qiwf|!&xJ_ n" "2.6.0"
-  showCase "2. Current semver OS with 33-char pre-release suffix"
+  showCase "2. Current semver OS, 33 chars total (27-char pre-release suffix)"
     "2.8.3-aaaaaaaaaaaaaaaaaaaaaaaaaaa" "2.6.0"
-  showCase "3. Current semver Bitcoin app with 33-char pre-release suffix"
+  showCase "3. Current semver Bitcoin app, 33 chars total (27-char pre-release suffix)"
     "2.8.2" "2.6.1-aaaaaaaaaaaaaaaaaaaaaaaaaaa"

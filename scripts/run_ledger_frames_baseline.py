@@ -13,7 +13,7 @@ Measures three configurations across 1,000 and 10,000 iterations/seed (Winnow's 
   3. Without the hand-written 2-frame seed, WITH header stamping (`tag = 0x05`, big-endian `nextSequence`,
      matching `guided = true` in `ledger_reassembler_feed`): seeds 1..100.
 """
-import json, os, platform
+import json, os, platform, statistics
 
 MASK64 = (1 << 64) - 1
 
@@ -176,7 +176,7 @@ if __name__ == "__main__":
             "with_2frame_seed_1_to_300": {
                 "seeds": 300,
                 "seeds_hitting": hits_300,
-                "median_first_hit": sorted(firsts_300)[len(firsts_300)//2] if firsts_300 else None,
+                "median_first_hit": statistics.median(firsts_300) if firsts_300 else None,
                 "min_first_hit": min(firsts_300) if firsts_300 else None,
                 "max_first_hit": max(firsts_300) if firsts_300 else None,
             },
@@ -184,7 +184,7 @@ if __name__ == "__main__":
             "without_2frame_seed_header_stamped_1_to_100": {
                 "seeds": 100,
                 "seeds_hitting": hits_no2_stamped,
-                "median_first_hit": sorted(firsts_stamped)[len(firsts_stamped)//2] if firsts_stamped else None,
+                "median_first_hit": statistics.median(firsts_stamped) if firsts_stamped else None,
                 "max_first_hit": max(firsts_stamped) if firsts_stamped else None,
             },
         }
