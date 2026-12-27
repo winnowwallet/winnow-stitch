@@ -247,3 +247,22 @@ Per-module `Winnow/Ledger/` coverage in `all` (`b1e42535decd`):
 - `Winnow/IO/` (5.5%, 122,777 lines): peers, pool, filters over the network, broadcast (requires a `TestKit.FakeNode` peer harness).
 - Rest of `Wallet.lean` (23.7%): cards, silent payments, backup/restore beyond `wallet_reopen`.
 - `HeaderChain.c` (2.5%, 12,011 lines) and `FilterSync.c` (5.1%, 12,416 lines): pure state machines not yet given stateful STITCH++ harnesses.
+
+
+---
+
+## 2026-12-26 native `linux/arm64` stock-Lean `v4.35.0` reruns & controls (`v0.9.45` `6d469cf`)
+
+To isolate the native `--lang lean` results from both QEMU `x86_64` emulation and the `leanplusplus/lean4` compiler fork, we ran like-for-like campaigns natively on `linux/arm64` using stock `leanprover/lean4:v4.35.0` against `winnow-lean v0.9.45` (`6d469cf`), whose `Winnow/Ledger/`, `SignerRecord.lean`, `SwiftJSON.lean`, `Net/Messages.lean`, `TestKit/`, and `Fuzz.lean` are byte-identical to `v0.9.46`, using the exact same `4c52a02` discovery harness before and after cherry-picking the `61073d1` Ledger fix (`results/ledger_proto_v0945_status.json`, `results/ledger_proto_v0945_patched_status.json`, `results/messages_v0945_status.json`).
+
+| Campaign (stock `v4.35.0`, native `linux/arm64`, 4 wkrs) | Elapsed | Programs | Agg. Exec/s | Calls | Agg. Calls/s | Edges (max wkr / tot) | Corpus | Call Bail | Crashes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ledger-proto-v0945` (buggy `6d469cf`) | 60.1 s | 859,574 | 14,302 | 6,023,328 | 100,222 | 3,317 / 338,199 | 2,634 | 33.7% | 40 saved (`33,882` execs; 2 unique: #7, #8) |
+| `ledger-proto-v0945-patched` (`6d469cf` + `61073d1` fix) | 60.0 s | 921,585 | 15,360 | 6,514,190 | 108,570 | 3,300 / 338,869 | 2,702 | 33.9% | **0** (`c1`/`c2` replay cleanly) |
+| `messages-v0945` (positive control, Finding #6) | 30.0 s | 419,746 | 13,992 | 2,204,294 | 73,476 | 1,837 / 338,199 | 1,974 | 37.9% | 20 saved (`19,306` execs; 1 unique: #6) |
+
+Minimized discovery traces (native `arm64`, stock `v4.35.0`):
+- **Finding #8 (`c1`, 5 → 3 calls, 62 ms):** `ledger_reassembler_new()` → `ledger_reassembler_feed(frame=Bytes[5]"32222", guided=true)` (`expected=some 12850, buf=0`) → `ledger_reassembler_feed(frame=Bytes[3]"me9", guided=true)` (`seq=1, buf=0`, fails progress check). Replaying on the patched worker bails cleanly with `"transport"` in 54 ms.
+- **Finding #7 (`c2`, 1 call, 95 ms):** `ledger_firmware_handshake(app_payload=Bytes[33]"owA<4bDd?>&>IO0K; ;|b*2 Lb.$S~Jxm", os_payload=Bytes[0]"", guided_bolos=true, guided_btc=true)` (`len=33, verdict=.unreadable, err=dataCorrupted`). Replaying on the patched worker returns `ok` (pairing refused before persistence) in 55 ms.
+- **1-line byte-target baseline (`Fuzz.lean` `ledger-frames` on stock `v4.35.0`):** Adding a continuation-only progress check (`reply.isNone && r.nextSequence != 0`) catches Finding #8 on 4/5 seeds within 10,000 blind iterations (iters 6,971, 1,707, miss, 383, 42); an unconditional `reply.isNone` check catches empty first frames on 5/5 seeds within 25 iterations (14, 0, 15, 25, 5).
+- **Synthetic `StubFn` arity curve (`scripts/bench_stubfn_arity.py`, `results/stubfn_arity_stock.json`):** On stock `leanprover/lean4:v4.35.0`, generated C lines for $k = 1, 2, 4, 6, 8, 10$ `Between` arguments grow `306 → 952 → 3,514 → 13,846 → 56,120 → 229,614` (`5.57 MB`, worst fn `229,095` lines) for the original branching `StubFn.run`, versus `376 → 1,063` lines (`@[noinline]` helpers, `216×` smaller at $k=10$) and `306 → 838` lines (`@[inline] ArgSpec.isObject`, `274×` smaller at $k=10$).
