@@ -1,0 +1,49 @@
+# Stock upstream Lean 4 (leanprover/lean4:v4.35.0) native arm64/amd64 configuration against
+# winnowwallet/winnow-lean tag v0.9.45 (commit 6d469cff12a9db29738c9d3e0a37cb453359392a).
+# Usage:
+#   cp stitch-stock-v0945.toml stitch.toml   # (or pass in a clean copy with discovery harness 4c52a02)
+#   stitch build
+#   ONLY="ledger_frame_roundtrip,ledger_reassembler_new,ledger_reassembler_feed,ledger_router_new,ledger_router_recv,ledger_version_grammar,ledger_firmware_handshake,ledger_jail_new,ledger_jail_cmd,ledger_frames,ledger_commands"
+#   stitch fuzz --name ledger-proto-v0945-11 --secs 60 --jobs 4 --only "$ONLY" --fresh --foreground
+#
+# To build the patched stock-Lean baseline (0 crashes), checkout v0.9.45 locally, apply
+# results/v0945_ledger_fix.patch, point [source] path = "..." to that checkout, and rerun.
+[project]
+stitch_version = "0.2.0"
+name = "winnow-v0945-stock"
+language = "lean"
+
+[source]
+git = "https://github.com/winnowwallet/winnow-lean"
+rev = "6d469cff12a9db29738c9d3e0a37cb453359392a"
+
+[docker]
+platform = "linux/arm64"
+
+[lean.dependencies]
+winnow = { path = "/src/Lean" }
+
+[lean]
+extra_modules = ["Fuzz"]
+no_instrument = [
+  "SecpCt",
+  "Secp.Curve",
+  "Secp.Field",
+  "Secp.Sha256",
+  "Secp.Bytes",
+  "Secp.Keys",
+  "Secp.Signing",
+  "Winnow.Crypto.Sha2",
+  "Winnow.Crypto.Ripemd160",
+  "Winnow.Crypto.AES",
+  "Winnow.Crypto.AESGCM",
+  "Winnow.Crypto.SipHash",
+]
+
+[build]
+sanitizers = []
+
+[fuzz]
+timeout_ms = 20000
+max_nodes = 24
+jobs = 4

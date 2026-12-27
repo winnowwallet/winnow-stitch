@@ -7,7 +7,7 @@ language = "lean"
 
 [source]
 git = "https://github.com/winnowwallet/winnow-lean"
-rev = "61073d16195c6cd75395595d779d4cc7a9e1c920"
+rev = "e00506e685ba2b495bf60db1b39df64d8224be43"
 
 [docker]
 # leanplusplus/lean4:v4.38.0-lnpp.3 ships Linux x86_64 binaries; setting linux/amd64 runs

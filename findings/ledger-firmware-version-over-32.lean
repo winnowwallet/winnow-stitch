@@ -1,6 +1,5 @@
 import Winnow.Ledger
 import Winnow.Wallet.SignerRecord
-set_option compiler.ownership.check false
 open Winnow Winnow.Ledger Winnow.SwiftJSON
 
 private def lv (s : String) : ByteArray :=

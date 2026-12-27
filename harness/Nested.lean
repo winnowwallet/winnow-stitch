@@ -4,7 +4,7 @@ Static nested quorums (`Members`, `Member.all`, threshold `Member`, `makeNestedD
 lifecycle (fund, createSpend, sign across multi-leaf trees, combine, travel, tamper, review,
 finalize + node-level BIP341/342 verification).
 
-LangSec focus:
+Parser-vs-serializer invariants:
   1. Writer-vs-reader containment: any descriptor `makeNestedDescriptor` accepts and writes MUST be
      accepted by `MultisigAccount.make`, round-trip through `AnyMultisigAccount.parse`, and derive
      identical scripts/addresses.

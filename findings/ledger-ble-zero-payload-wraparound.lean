@@ -1,5 +1,4 @@
 import Winnow.Ledger.Framing
-set_option compiler.ownership.check false
 open Winnow.Ledger Winnow.Ledger.BluetoothFraming
 
 /-- `BluetoothFraming.Reassembler.receive` accepts 3-byte zero-payload continuation frames

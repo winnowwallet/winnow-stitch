@@ -1,434 +1,1202 @@
 [
   {
     "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 1,
-    "c_bytes": 8753,
+    "c_bytes": 8769,
     "c_lines": 306,
     "worst_fn_lines": 149,
-    "compile_s": 0.142
+    "compile_s": 0.146
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 2,
-    "c_bytes": 25068,
-    "c_lines": 952,
-    "worst_fn_lines": 705,
-    "compile_s": 0.145
+    "c_bytes": 27769,
+    "c_lines": 1028,
+    "worst_fn_lines": 708,
+    "compile_s": 0.161
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 4,
-    "c_bytes": 84281,
-    "c_lines": 3514,
-    "worst_fn_lines": 3199,
-    "compile_s": 0.167
+    "c_bytes": 102668,
+    "c_lines": 3923,
+    "worst_fn_lines": 3214,
+    "compile_s": 0.153
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 6,
-    "c_bytes": 326410,
-    "c_lines": 13846,
-    "worst_fn_lines": 13463,
-    "compile_s": 0.193
+    "c_bytes": 420561,
+    "c_lines": 15743,
+    "worst_fn_lines": 13581,
+    "compile_s": 0.187
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 8,
-    "c_bytes": 1322277,
-    "c_lines": 56120,
-    "worst_fn_lines": 55669,
-    "compile_s": 0.314
+    "c_bytes": 1740962,
+    "c_lines": 63929,
+    "worst_fn_lines": 56129,
+    "compile_s": 0.342
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 10,
-    "c_bytes": 5566240,
-    "c_lines": 229614,
-    "worst_fn_lines": 229095,
-    "compile_s": 0.998
+    "c_bytes": 7276043,
+    "c_lines": 261715,
+    "worst_fn_lines": 232901,
+    "compile_s": 1.179
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "let_isobj",
+    "shape": "homogeneous",
+    "variant": "original",
     "k": 1,
-    "c_bytes": 8753,
+    "c_bytes": 8781,
     "c_lines": 306,
     "worst_fn_lines": 149,
-    "compile_s": 0.15
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "let_isobj",
-    "k": 2,
-    "c_bytes": 13178,
-    "c_lines": 456,
-    "worst_fn_lines": 240,
-    "compile_s": 0.155
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "let_isobj",
-    "k": 4,
-    "c_bytes": 17693,
-    "c_lines": 628,
-    "worst_fn_lines": 405,
-    "compile_s": 0.156
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "let_isobj",
-    "k": 6,
-    "c_bytes": 22558,
-    "c_lines": 811,
-    "worst_fn_lines": 582,
-    "compile_s": 0.157
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "let_isobj",
-    "k": 8,
-    "c_bytes": 27814,
-    "c_lines": 1006,
-    "worst_fn_lines": 771,
-    "compile_s": 0.159
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "let_isobj",
-    "k": 10,
-    "c_bytes": 33534,
-    "c_lines": 1213,
-    "worst_fn_lines": 972,
-    "compile_s": 0.148
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "noinline_helpers",
-    "k": 1,
-    "c_bytes": 11723,
-    "c_lines": 376,
-    "worst_fn_lines": 151,
-    "compile_s": 0.154
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "noinline_helpers",
-    "k": 2,
-    "c_bytes": 13815,
-    "c_lines": 443,
-    "worst_fn_lines": 214,
-    "compile_s": 0.142
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "noinline_helpers",
-    "k": 4,
-    "c_bytes": 18140,
-    "c_lines": 592,
-    "worst_fn_lines": 357,
-    "compile_s": 0.145
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "noinline_helpers",
-    "k": 6,
-    "c_bytes": 22572,
-    "c_lines": 745,
-    "worst_fn_lines": 504,
     "compile_s": 0.158
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "noinline_helpers",
-    "k": 8,
-    "c_bytes": 27085,
-    "c_lines": 902,
-    "worst_fn_lines": 655,
-    "compile_s": 0.157
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "noinline_helpers",
-    "k": 10,
-    "c_bytes": 31747,
-    "c_lines": 1063,
-    "worst_fn_lines": 810,
-    "compile_s": 0.156
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "inline_isobject",
-    "k": 1,
-    "c_bytes": 8753,
-    "c_lines": 306,
-    "worst_fn_lines": 149,
-    "compile_s": 0.15
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "inline_isobject",
+    "shape": "homogeneous",
+    "variant": "original",
     "k": 2,
-    "c_bytes": 10129,
-    "c_lines": 362,
-    "worst_fn_lines": 201,
-    "compile_s": 0.142
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "inline_isobject",
-    "k": 4,
-    "c_bytes": 12860,
-    "c_lines": 475,
-    "worst_fn_lines": 308,
-    "compile_s": 0.146
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "inline_isobject",
-    "k": 6,
-    "c_bytes": 15746,
-    "c_lines": 592,
-    "worst_fn_lines": 419,
+    "c_bytes": 25096,
+    "c_lines": 952,
+    "worst_fn_lines": 705,
     "compile_s": 0.16
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "inline_isobject",
-    "k": 8,
-    "c_bytes": 18707,
-    "c_lines": 713,
-    "worst_fn_lines": 534,
+    "shape": "homogeneous",
+    "variant": "original",
+    "k": 4,
+    "c_bytes": 84309,
+    "c_lines": 3514,
+    "worst_fn_lines": 3199,
     "compile_s": 0.154
   },
   {
     "toolchain": "leanprover/lean4:v4.35.0",
-    "variant": "inline_isobject",
+    "shape": "homogeneous",
+    "variant": "original",
+    "k": 6,
+    "c_bytes": 326438,
+    "c_lines": 13846,
+    "worst_fn_lines": 13463,
+    "compile_s": 0.188
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "original",
+    "k": 8,
+    "c_bytes": 1322305,
+    "c_lines": 56120,
+    "worst_fn_lines": 55669,
+    "compile_s": 0.321
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "original",
     "k": 10,
-    "c_bytes": 21772,
-    "c_lines": 838,
-    "worst_fn_lines": 653,
+    "c_bytes": 5566268,
+    "c_lines": 229614,
+    "worst_fn_lines": 229095,
+    "compile_s": 0.993
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 1,
+    "c_bytes": 8769,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
     "compile_s": 0.146
   },
   {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "original",
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 2,
+    "c_bytes": 27769,
+    "c_lines": 1028,
+    "worst_fn_lines": 708,
+    "compile_s": 0.157
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 4,
+    "c_bytes": 102668,
+    "c_lines": 3923,
+    "worst_fn_lines": 3214,
+    "compile_s": 0.169
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 6,
+    "c_bytes": 420561,
+    "c_lines": 15743,
+    "worst_fn_lines": 13581,
+    "compile_s": 0.19
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 8,
+    "c_bytes": 1740962,
+    "c_lines": 63929,
+    "worst_fn_lines": 56129,
+    "compile_s": 0.353
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 10,
+    "c_bytes": 7276043,
+    "c_lines": 261715,
+    "worst_fn_lines": 232901,
+    "compile_s": 1.183
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
     "k": 1,
-    "c_bytes": 8753,
+    "c_bytes": 8781,
     "c_lines": 306,
     "worst_fn_lines": 149,
-    "compile_s": 0.119
+    "compile_s": 0.156
   },
   {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "original",
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
     "k": 2,
-    "c_bytes": 21685,
-    "c_lines": 800,
-    "worst_fn_lines": 553,
-    "compile_s": 0.118
+    "c_bytes": 25096,
+    "c_lines": 952,
+    "worst_fn_lines": 705,
+    "compile_s": 0.147
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 4,
+    "c_bytes": 84309,
+    "c_lines": 3514,
+    "worst_fn_lines": 3199,
+    "compile_s": 0.159
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 6,
+    "c_bytes": 326438,
+    "c_lines": 13846,
+    "worst_fn_lines": 13463,
+    "compile_s": 0.185
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 8,
+    "c_bytes": 1322305,
+    "c_lines": 56120,
+    "worst_fn_lines": 55669,
+    "compile_s": 0.328
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 10,
+    "c_bytes": 5566268,
+    "c_lines": 229614,
+    "worst_fn_lines": 229095,
+    "compile_s": 1.011
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 1,
+    "c_bytes": 8769,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.158
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 2,
+    "c_bytes": 15749,
+    "c_lines": 530,
+    "worst_fn_lines": 241,
+    "compile_s": 0.146
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 4,
+    "c_bytes": 23828,
+    "c_lines": 784,
+    "worst_fn_lines": 408,
+    "compile_s": 0.148
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 6,
+    "c_bytes": 30308,
+    "c_lines": 1005,
+    "worst_fn_lines": 587,
+    "compile_s": 0.148
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 8,
+    "c_bytes": 36059,
+    "c_lines": 1216,
+    "worst_fn_lines": 771,
+    "compile_s": 0.15
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 10,
+    "c_bytes": 42249,
+    "c_lines": 1426,
+    "worst_fn_lines": 967,
+    "compile_s": 0.151
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 1,
+    "c_bytes": 8781,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.153
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 2,
+    "c_bytes": 13206,
+    "c_lines": 456,
+    "worst_fn_lines": 240,
+    "compile_s": 0.166
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 4,
+    "c_bytes": 17721,
+    "c_lines": 628,
+    "worst_fn_lines": 405,
+    "compile_s": 0.155
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 6,
+    "c_bytes": 22586,
+    "c_lines": 811,
+    "worst_fn_lines": 582,
+    "compile_s": 0.151
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 8,
+    "c_bytes": 27842,
+    "c_lines": 1006,
+    "worst_fn_lines": 771,
+    "compile_s": 0.15
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 10,
+    "c_bytes": 33562,
+    "c_lines": 1213,
+    "worst_fn_lines": 972,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 1,
+    "c_bytes": 11739,
+    "c_lines": 376,
+    "worst_fn_lines": 151,
+    "compile_s": 0.148
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 2,
+    "c_bytes": 16375,
+    "c_lines": 517,
+    "worst_fn_lines": 215,
+    "compile_s": 0.161
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 4,
+    "c_bytes": 24543,
+    "c_lines": 750,
+    "worst_fn_lines": 362,
+    "compile_s": 0.158
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 6,
+    "c_bytes": 30814,
+    "c_lines": 942,
+    "worst_fn_lines": 512,
+    "compile_s": 0.151
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 8,
+    "c_bytes": 35930,
+    "c_lines": 1120,
+    "worst_fn_lines": 663,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 10,
+    "c_bytes": 41226,
+    "c_lines": 1291,
+    "worst_fn_lines": 820,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 1,
+    "c_bytes": 11751,
+    "c_lines": 376,
+    "worst_fn_lines": 151,
+    "compile_s": 0.145
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 2,
+    "c_bytes": 13843,
+    "c_lines": 443,
+    "worst_fn_lines": 214,
+    "compile_s": 0.146
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 4,
+    "c_bytes": 18168,
+    "c_lines": 592,
+    "worst_fn_lines": 357,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 6,
+    "c_bytes": 22600,
+    "c_lines": 745,
+    "worst_fn_lines": 504,
+    "compile_s": 0.165
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 8,
+    "c_bytes": 27113,
+    "c_lines": 902,
+    "worst_fn_lines": 655,
+    "compile_s": 0.146
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 10,
+    "c_bytes": 31775,
+    "c_lines": 1063,
+    "worst_fn_lines": 810,
+    "compile_s": 0.148
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 1,
+    "c_bytes": 8769,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 2,
+    "c_bytes": 10623,
+    "c_lines": 382,
+    "worst_fn_lines": 202,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 4,
+    "c_bytes": 13997,
+    "c_lines": 505,
+    "worst_fn_lines": 311,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 6,
+    "c_bytes": 17242,
+    "c_lines": 629,
+    "worst_fn_lines": 423,
+    "compile_s": 0.166
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 8,
+    "c_bytes": 20814,
+    "c_lines": 771,
+    "worst_fn_lines": 538,
+    "compile_s": 0.155
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 10,
+    "c_bytes": 24489,
+    "c_lines": 906,
+    "worst_fn_lines": 659,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 1,
+    "c_bytes": 8781,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.145
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 2,
+    "c_bytes": 10157,
+    "c_lines": 362,
+    "worst_fn_lines": 201,
+    "compile_s": 0.15
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 4,
+    "c_bytes": 12888,
+    "c_lines": 475,
+    "worst_fn_lines": 308,
+    "compile_s": 0.15
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 6,
+    "c_bytes": 15774,
+    "c_lines": 592,
+    "worst_fn_lines": 419,
+    "compile_s": 0.148
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 8,
+    "c_bytes": 18735,
+    "c_lines": 713,
+    "worst_fn_lines": 534,
+    "compile_s": 0.159
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 10,
+    "c_bytes": 21800,
+    "c_lines": 838,
+    "worst_fn_lines": 653,
+    "compile_s": 0.15
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
     "variant": "original",
-    "k": 4,
-    "c_bytes": 40332,
-    "c_lines": 1549,
-    "worst_fn_lines": 1234,
+    "k": 1,
+    "c_bytes": 8769,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
     "compile_s": 0.137
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "original",
+    "k": 2,
+    "c_bytes": 27769,
+    "c_lines": 1028,
+    "worst_fn_lines": 708,
+    "compile_s": 0.12
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "original",
+    "k": 4,
+    "c_bytes": 102668,
+    "c_lines": 3923,
+    "worst_fn_lines": 3214,
+    "compile_s": 0.13
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 6,
-    "c_bytes": 64425,
-    "c_lines": 2540,
-    "worst_fn_lines": 2157,
-    "compile_s": 0.139
+    "c_bytes": 416653,
+    "c_lines": 15581,
+    "worst_fn_lines": 13419,
+    "compile_s": 0.17
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 8,
-    "c_bytes": 94301,
-    "c_lines": 3789,
-    "worst_fn_lines": 3338,
-    "compile_s": 0.193
+    "c_bytes": 1665863,
+    "c_lines": 61030,
+    "worst_fn_lines": 53323,
+    "compile_s": 0.331
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
     "variant": "original",
     "k": 10,
-    "c_bytes": 130596,
-    "c_lines": 5312,
-    "worst_fn_lines": 4793,
-    "compile_s": 0.452
+    "c_bytes": 6750989,
+    "c_lines": 241606,
+    "worst_fn_lines": 213245,
+    "compile_s": 1.073
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "let_isobj",
+    "shape": "homogeneous",
+    "variant": "original",
     "k": 1,
-    "c_bytes": 8753,
+    "c_bytes": 8781,
     "c_lines": 306,
     "worst_fn_lines": 149,
     "compile_s": 0.13
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "let_isobj",
+    "shape": "homogeneous",
+    "variant": "original",
     "k": 2,
-    "c_bytes": 13178,
-    "c_lines": 456,
-    "worst_fn_lines": 240,
-    "compile_s": 0.118
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "let_isobj",
-    "k": 4,
-    "c_bytes": 17693,
-    "c_lines": 628,
-    "worst_fn_lines": 405,
-    "compile_s": 0.132
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "let_isobj",
-    "k": 6,
-    "c_bytes": 22558,
-    "c_lines": 811,
-    "worst_fn_lines": 582,
-    "compile_s": 0.122
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "let_isobj",
-    "k": 8,
-    "c_bytes": 27814,
-    "c_lines": 1006,
-    "worst_fn_lines": 771,
-    "compile_s": 0.137
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "let_isobj",
-    "k": 10,
-    "c_bytes": 33534,
-    "c_lines": 1213,
-    "worst_fn_lines": 972,
-    "compile_s": 0.128
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "noinline_helpers",
-    "k": 1,
-    "c_bytes": 11723,
-    "c_lines": 376,
-    "worst_fn_lines": 151,
-    "compile_s": 0.133
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "noinline_helpers",
-    "k": 2,
-    "c_bytes": 13815,
-    "c_lines": 443,
-    "worst_fn_lines": 214,
-    "compile_s": 0.118
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "noinline_helpers",
-    "k": 4,
-    "c_bytes": 18140,
-    "c_lines": 592,
-    "worst_fn_lines": 357,
-    "compile_s": 0.118
-  },
-  {
-    "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "noinline_helpers",
-    "k": 6,
-    "c_bytes": 22572,
-    "c_lines": 745,
-    "worst_fn_lines": 504,
+    "c_bytes": 21713,
+    "c_lines": 800,
+    "worst_fn_lines": 553,
     "compile_s": 0.119
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "noinline_helpers",
-    "k": 8,
-    "c_bytes": 27085,
-    "c_lines": 902,
-    "worst_fn_lines": 655,
-    "compile_s": 0.127
+    "shape": "homogeneous",
+    "variant": "original",
+    "k": 4,
+    "c_bytes": 40360,
+    "c_lines": 1549,
+    "worst_fn_lines": 1234,
+    "compile_s": 0.124
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "noinline_helpers",
+    "shape": "homogeneous",
+    "variant": "original",
+    "k": 6,
+    "c_bytes": 64453,
+    "c_lines": 2540,
+    "worst_fn_lines": 2157,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "original",
+    "k": 8,
+    "c_bytes": 94329,
+    "c_lines": 3789,
+    "worst_fn_lines": 3338,
+    "compile_s": 0.206
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "original",
     "k": 10,
-    "c_bytes": 31747,
-    "c_lines": 1063,
-    "worst_fn_lines": 810,
+    "c_bytes": 130624,
+    "c_lines": 5312,
+    "worst_fn_lines": 4793,
+    "compile_s": 0.454
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 1,
+    "c_bytes": 8769,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.118
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 2,
+    "c_bytes": 27769,
+    "c_lines": 1028,
+    "worst_fn_lines": 708,
+    "compile_s": 0.13
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 4,
+    "c_bytes": 102668,
+    "c_lines": 3923,
+    "worst_fn_lines": 3214,
+    "compile_s": 0.144
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 6,
+    "c_bytes": 416653,
+    "c_lines": 15581,
+    "worst_fn_lines": 13419,
+    "compile_s": 0.166
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 8,
+    "c_bytes": 1665863,
+    "c_lines": 61030,
+    "worst_fn_lines": 53323,
+    "compile_s": 0.327
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_readers",
+    "k": 10,
+    "c_bytes": 6750989,
+    "c_lines": 241606,
+    "worst_fn_lines": 213245,
+    "compile_s": 1.099
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 1,
+    "c_bytes": 8781,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.232
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 2,
+    "c_bytes": 21713,
+    "c_lines": 800,
+    "worst_fn_lines": 553,
+    "compile_s": 0.16
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 4,
+    "c_bytes": 40360,
+    "c_lines": 1549,
+    "worst_fn_lines": 1234,
+    "compile_s": 0.155
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 6,
+    "c_bytes": 64453,
+    "c_lines": 2540,
+    "worst_fn_lines": 2157,
+    "compile_s": 0.253
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 8,
+    "c_bytes": 94329,
+    "c_lines": 3789,
+    "worst_fn_lines": 3338,
+    "compile_s": 0.266
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_readers",
+    "k": 10,
+    "c_bytes": 130624,
+    "c_lines": 5312,
+    "worst_fn_lines": 4793,
+    "compile_s": 0.695
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 1,
+    "c_bytes": 8769,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 2,
+    "c_bytes": 15749,
+    "c_lines": 530,
+    "worst_fn_lines": 241,
+    "compile_s": 0.164
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 4,
+    "c_bytes": 23828,
+    "c_lines": 784,
+    "worst_fn_lines": 408,
+    "compile_s": 0.139
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 6,
+    "c_bytes": 30308,
+    "c_lines": 1005,
+    "worst_fn_lines": 587,
+    "compile_s": 0.155
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 8,
+    "c_bytes": 36059,
+    "c_lines": 1216,
+    "worst_fn_lines": 771,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "single_call",
+    "k": 10,
+    "c_bytes": 42249,
+    "c_lines": 1426,
+    "worst_fn_lines": 967,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 1,
+    "c_bytes": 8781,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.163
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 2,
+    "c_bytes": 13206,
+    "c_lines": 456,
+    "worst_fn_lines": 240,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 4,
+    "c_bytes": 17721,
+    "c_lines": 628,
+    "worst_fn_lines": 405,
     "compile_s": 0.135
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "inline_isobject",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 6,
+    "c_bytes": 22586,
+    "c_lines": 811,
+    "worst_fn_lines": 582,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 8,
+    "c_bytes": 27842,
+    "c_lines": 1006,
+    "worst_fn_lines": 771,
+    "compile_s": 0.177
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "single_call",
+    "k": 10,
+    "c_bytes": 33562,
+    "c_lines": 1213,
+    "worst_fn_lines": 972,
+    "compile_s": 0.145
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
     "k": 1,
-    "c_bytes": 8753,
-    "c_lines": 306,
-    "worst_fn_lines": 149,
-    "compile_s": 0.117
+    "c_bytes": 11739,
+    "c_lines": 376,
+    "worst_fn_lines": 151,
+    "compile_s": 0.145
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "inline_isobject",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
     "k": 2,
-    "c_bytes": 10129,
-    "c_lines": 362,
-    "worst_fn_lines": 201,
-    "compile_s": 0.118
+    "c_bytes": 16375,
+    "c_lines": 517,
+    "worst_fn_lines": 215,
+    "compile_s": 0.143
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
-    "variant": "inline_isobject",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
     "k": 4,
-    "c_bytes": 12860,
-    "c_lines": 475,
-    "worst_fn_lines": 308,
+    "c_bytes": 24543,
+    "c_lines": 750,
+    "worst_fn_lines": 362,
+    "compile_s": 0.149
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 6,
+    "c_bytes": 30814,
+    "c_lines": 942,
+    "worst_fn_lines": 512,
+    "compile_s": 0.13
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 8,
+    "c_bytes": 35930,
+    "c_lines": 1120,
+    "worst_fn_lines": 663,
+    "compile_s": 0.131
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "noinline_helpers",
+    "k": 10,
+    "c_bytes": 41226,
+    "c_lines": 1291,
+    "worst_fn_lines": 820,
+    "compile_s": 0.15
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 1,
+    "c_bytes": 11751,
+    "c_lines": 376,
+    "worst_fn_lines": 151,
+    "compile_s": 0.131
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 2,
+    "c_bytes": 13843,
+    "c_lines": 443,
+    "worst_fn_lines": 214,
     "compile_s": 0.134
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 4,
+    "c_bytes": 18168,
+    "c_lines": 592,
+    "worst_fn_lines": 357,
+    "compile_s": 0.137
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 6,
+    "c_bytes": 22600,
+    "c_lines": 745,
+    "worst_fn_lines": 504,
+    "compile_s": 0.147
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 8,
+    "c_bytes": 27113,
+    "c_lines": 902,
+    "worst_fn_lines": 655,
+    "compile_s": 0.129
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "noinline_helpers",
+    "k": 10,
+    "c_bytes": 31775,
+    "c_lines": 1063,
+    "worst_fn_lines": 810,
+    "compile_s": 0.133
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 1,
+    "c_bytes": 8769,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.127
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 2,
+    "c_bytes": 10623,
+    "c_lines": 382,
+    "worst_fn_lines": 202,
+    "compile_s": 0.135
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
+    "variant": "inline_isobject",
+    "k": 4,
+    "c_bytes": 13997,
+    "c_lines": 505,
+    "worst_fn_lines": 311,
+    "compile_s": 0.152
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
     "variant": "inline_isobject",
     "k": 6,
-    "c_bytes": 15746,
-    "c_lines": 592,
-    "worst_fn_lines": 419,
-    "compile_s": 0.117
+    "c_bytes": 17242,
+    "c_lines": 629,
+    "worst_fn_lines": 423,
+    "compile_s": 0.145
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
     "variant": "inline_isobject",
     "k": 8,
-    "c_bytes": 18707,
-    "c_lines": 713,
-    "worst_fn_lines": 534,
-    "compile_s": 0.118
+    "c_bytes": 20814,
+    "c_lines": 771,
+    "worst_fn_lines": 538,
+    "compile_s": 0.13
   },
   {
     "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "mixed",
     "variant": "inline_isobject",
     "k": 10,
-    "c_bytes": 21772,
+    "c_bytes": 24489,
+    "c_lines": 906,
+    "worst_fn_lines": 659,
+    "compile_s": 0.129
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 1,
+    "c_bytes": 8781,
+    "c_lines": 306,
+    "worst_fn_lines": 149,
+    "compile_s": 0.124
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 2,
+    "c_bytes": 10157,
+    "c_lines": 362,
+    "worst_fn_lines": 201,
+    "compile_s": 0.127
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 4,
+    "c_bytes": 12888,
+    "c_lines": 475,
+    "worst_fn_lines": 308,
+    "compile_s": 0.131
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 6,
+    "c_bytes": 15774,
+    "c_lines": 592,
+    "worst_fn_lines": 419,
+    "compile_s": 0.123
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 8,
+    "c_bytes": 18735,
+    "c_lines": 713,
+    "worst_fn_lines": 534,
+    "compile_s": 0.121
+  },
+  {
+    "toolchain": "leanprover/lean4:v4.37.0",
+    "shape": "homogeneous",
+    "variant": "inline_isobject",
+    "k": 10,
+    "c_bytes": 21800,
     "c_lines": 838,
     "worst_fn_lines": 653,
-    "compile_s": 0.12
+    "compile_s": 0.141
   }
 ]

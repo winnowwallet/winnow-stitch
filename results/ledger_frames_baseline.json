@@ -1,0 +1,82 @@
+{
+  "iters_1000": {
+    "with_2frame_seed_1_to_5": [
+      {
+        "seed": 1,
+        "first_hit_iter": null,
+        "total_hits": 0
+      },
+      {
+        "seed": 2,
+        "first_hit_iter": null,
+        "total_hits": 0
+      },
+      {
+        "seed": 3,
+        "first_hit_iter": null,
+        "total_hits": 0
+      },
+      {
+        "seed": 4,
+        "first_hit_iter": 384,
+        "total_hits": 1
+      },
+      {
+        "seed": 5,
+        "first_hit_iter": 43,
+        "total_hits": 2
+      }
+    ],
+    "with_2frame_seed_1_to_300": {
+      "seeds": 300,
+      "seeds_hitting": 123,
+      "median_first_hit": 436,
+      "min_first_hit": 1,
+      "max_first_hit": 992
+    },
+    "without_2frame_seed_1_to_100": {
+      "seeds": 100,
+      "seeds_hitting": 0
+    }
+  },
+  "iters_10000": {
+    "with_2frame_seed_1_to_5": [
+      {
+        "seed": 1,
+        "first_hit_iter": 6972,
+        "total_hits": 3
+      },
+      {
+        "seed": 2,
+        "first_hit_iter": 1708,
+        "total_hits": 6
+      },
+      {
+        "seed": 3,
+        "first_hit_iter": null,
+        "total_hits": 0
+      },
+      {
+        "seed": 4,
+        "first_hit_iter": 384,
+        "total_hits": 7
+      },
+      {
+        "seed": 5,
+        "first_hit_iter": 43,
+        "total_hits": 5
+      }
+    ],
+    "with_2frame_seed_1_to_300": {
+      "seeds": 300,
+      "seeds_hitting": 299,
+      "median_first_hit": 1340,
+      "min_first_hit": 1,
+      "max_first_hit": 9805
+    },
+    "without_2frame_seed_1_to_100": {
+      "seeds": 100,
+      "seeds_hitting": 0
+    }
+  }
+}

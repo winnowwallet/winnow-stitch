@@ -32,7 +32,7 @@ jobs:
       - name: STITCH++ (--lang lean)
         run: |
           git clone --depth 1 --branch lean https://github.com/posix4e/STITCHplusplus.git /tmp/stitchplusplus
-          pip install /tmp/stitchplusplus/cli
+          pip install /tmp/stitchplusplus
           stitch setup --lang lean
       - name: Build the Lean library and native Lean harness
         run: stitch build ${{ inputs.rev && format('--rev {0}', inputs.rev) || '' }}

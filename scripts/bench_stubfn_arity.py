@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Synthetic StubFn arity benchmark on stock leanprover/lean4:v4.35.0 (and v4.37.0).
-Uses the exact inductive ArgSpec / ArgSpec.isObject / IO (Except Stop Unit) shape from Stitch/Basic.lean.
-Compares 4 lowering variants across k in [1, 2, 4, 6, 8, 10]:
-  1. original:          `if (Arg.spec a).isObject then ... else ...` (two recursive StubFn.run calls) + inline readBetween
-  2. let_isobj:         single StubFn.run call with `let isObj := ...; let (idx,o',p') := if isObj ...` + inline readBetween
-  3. noinline_helpers:  @[noinline] stepArgIdx + @[noinline] readBetween (our Stitch/Basic.lean fix)
-  4. inline_isobject:   @[inline] ArgSpec.isObject + @[inline] Arg.spec (compile-time folding, zero runtime branch) + @[noinline] readBetween
+"""Synthetic StubFn arity benchmark on stock leanprover/lean4:v4.35.0 and v4.37.0.
+
+Measures both:
+  - mixed-type stubs (cycling Between, Bool, Pick, Flags, UInt32 — matching real harness endpoints)
+  - homogeneous Between stubs (for reference / showing v4.37.0's CSE effect on uniform types)
+
+Variants compared across k in [1, 2, 4, 6, 8, 10]:
+  1. original:             two recursive StubFn.run calls (if isObject then ... StubFn.run ... else ... StubFn.run ...) + inline readers
+  2. noinline_readers:     two recursive StubFn.run calls + @[noinline] readers (proves @[noinline] on decoders alone does NOT cure 2^k blowup)
+  3. single_call:          single StubFn.run call (if isObject chooses (idx,o',p') once) + inline readers
+  4. noinline_helpers:     single StubFn.run call via @[noinline] stepArgIdx + @[noinline] readers (our Stitch/Basic.lean fix)
+  5. inline_isobject:      @[inline] ArgSpec.isObject + @[inline] Arg.spec (compile-time folding, zero runtime branch) + @[noinline] readers
 """
 import json, os, subprocess, tempfile, time
 
@@ -17,6 +22,9 @@ OUT_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file_
 
 def make_lib(variant: str) -> str:
     isobj_attr = "@[inline] " if variant == "inline_isobject" else ""
+    reader_attr = "@[noinline] " if variant in ("noinline_readers", "noinline_helpers", "inline_isobject") else ""
+    spec_attr = "attribute [inline] Arg.spec\n" if variant == "inline_isobject" else ""
+
     base = f"""
 inductive Stop where
   | bail (why : String)
@@ -48,38 +56,65 @@ instance : StubFn (EIO Stop Unit) where
 structure Between (lo hi : Int) where
   val : Int
 
+structure Pick (n : Nat) where
+  val : Nat
+
+structure Flags (n : Nat) where
+  val : UInt64
+
 @[extern "c_read_int"]
 opaque cReadInt (ctx : UInt64) (idx : UInt32) (lo hi : Int64) : IO Int64
-"""
-    if variant in ("original", "let_isobj"):
-        reader = """
-def readBetween (lo hi : Int) (c : Call) (idx : UInt32) : IO (Between lo hi) := do
+
+@[extern "c_read_u64"]
+opaque cReadU64 (ctx : UInt64) (idx : UInt32) : IO UInt64
+
+{reader_attr}def readBetween (lo hi : Int) (c : Call) (idx : UInt32) : IO (Between lo hi) := do
   let raw ← cReadInt c.ctx idx (Int64.ofInt lo) (Int64.ofInt hi)
   if hi <= lo then return ⟨lo⟩
   else
     let span : Nat := (hi - lo).toNat + 1
     return ⟨lo + Int.ofNat (raw.toInt.natAbs % span)⟩
 
-instance {lo hi : Int} : Arg (Between lo hi) where
-  spec := .param 2 0 true (Int64.ofInt lo) (Int64.ofInt hi)
-  make c idx := readBetween lo hi c idx
-"""
-    else:
-        spec_attr = "attribute [inline] Arg.spec\n" if variant == "inline_isobject" else ""
-        reader = f"""
-@[noinline] def readBetween (lo hi : Int) (c : Call) (idx : UInt32) : IO (Between lo hi) := do
-  let raw ← cReadInt c.ctx idx (Int64.ofInt lo) (Int64.ofInt hi)
-  if hi <= lo then return ⟨lo⟩
-  else
-    let span : Nat := (hi - lo).toNat + 1
-    return ⟨lo + Int.ofNat (raw.toInt.natAbs % span)⟩
+{reader_attr}def readBool (c : Call) (idx : UInt32) : IO Bool := do
+  let raw ← cReadU64 c.ctx idx
+  return (raw &&& 1) != 0
+
+{reader_attr}def readPick (n : Nat) (c : Call) (idx : UInt32) : IO (Pick n) := do
+  let raw ← cReadU64 c.ctx idx
+  if n == 0 then return ⟨0⟩
+  else return ⟨raw.toNat % n⟩
+
+{reader_attr}def readFlags (n : Nat) (c : Call) (idx : UInt32) : IO (Flags n) := do
+  let raw ← cReadU64 c.ctx idx
+  let mask : UInt64 := if n >= 64 then UInt64.ofNat 0xFFFFFFFFFFFFFFFF else (1 <<< n.toUInt64) - 1
+  return ⟨raw &&& mask⟩
+
+{reader_attr}def readU32 (c : Call) (idx : UInt32) : IO UInt32 := do
+  let raw ← cReadU64 c.ctx idx
+  return raw.toUInt32
 
 {spec_attr}instance {{lo hi : Int}} : Arg (Between lo hi) where
   spec := .param 2 0 true (Int64.ofInt lo) (Int64.ofInt hi)
   make c idx := readBetween lo hi c idx
+
+instance : Arg Bool where
+  spec := .param 1 0 false 0 1
+  make c idx := readBool c idx
+
+instance {{n : Nat}} : Arg (Pick n) where
+  spec := .param 3 n.toUInt32 false 0 (Int64.ofNat n)
+  make c idx := readPick n c idx
+
+instance {{n : Nat}} : Arg (Flags n) where
+  spec := .param 4 n.toUInt32 false 0 0
+  make c idx := readFlags n c idx
+
+instance : Arg UInt32 where
+  spec := .param 5 0 false 0 0
+  make c idx := readU32 c idx
 """
 
-    if variant == "original":
+    if variant in ("original", "noinline_readers"):
         step = """
 instance [Arg a] [StubFn phi] : StubFn (a → phi) where
   specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
@@ -91,7 +126,7 @@ instance [Arg a] [StubFn phi] : StubFn (a → phi) where
       let x ← Arg.make (a := a) c p
       StubFn.run (f x) c o (p + 1)
 """
-    elif variant == "let_isobj":
+    elif variant == "single_call":
         step = """
 instance [Arg a] [StubFn phi] : StubFn (a → phi) where
   specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
@@ -125,17 +160,32 @@ instance [Arg a] [StubFn phi] : StubFn (a → phi) where
     let x ← Arg.make (a := a) c idx
     StubFn.run (f x) c o' p'
 """
-    return base + reader + step
+    return base + step
 
-def make_harness(k: int) -> str:
-    params = " ".join(f"(a{i} : Between 0 100)" for i in range(k))
-    sums = " + ".join(f"a{i}.val" for i in range(k))
+MIXED_TYPES = [
+    ("Between 0 100", lambda i: f"a{i}.val"),
+    ("Bool",          lambda i: f"(if a{i} then 1 else 0)"),
+    ("Pick 7",        lambda i: f"Int.ofNat a{i}.val"),
+    ("Flags 8",       lambda i: f"Int.ofNat a{i}.val.toNat"),
+    ("UInt32",        lambda i: f"Int.ofNat a{i}.toNat"),
+]
+
+def make_harness(k: int, shape: str) -> str:
+    params = []
+    terms = []
+    for i in range(k):
+        if shape == "mixed":
+            ty, expr = MIXED_TYPES[i % len(MIXED_TYPES)]
+        else:
+            ty, expr = MIXED_TYPES[0]
+        params.append(f"(a{i} : {ty})")
+        terms.append(expr(i))
     return f"""import MLib
 
 @[noinline] def sink (v : Int) : EIO Stop Unit := do
   if v == -1 then throw (.check "neg")
 
-def ep{k} {params} : EIO Stop Unit := sink ({sums})
+def ep{k} {" ".join(params)} : EIO Stop Unit := sink ({" + ".join(terms)})
 
 def dispatch{k} (c : Call) : IO (Except Stop Unit) :=
   StubFn.run ep{k} c 0 0
@@ -164,7 +214,8 @@ def worst_fn_lines(c_text: str) -> int:
     return best
 
 results = []
-variants = ["original", "let_isobj", "noinline_helpers", "inline_isobject"]
+variants = ["original", "noinline_readers", "single_call", "noinline_helpers", "inline_isobject"]
+shapes = ["mixed", "homogeneous"]
 arities = [1, 2, 4, 6, 8, 10]
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -181,28 +232,33 @@ with tempfile.TemporaryDirectory() as tmp:
             env = os.environ.copy()
             env["LEAN_PATH"] = vdir
             subprocess.run([tc_bin, "-R", vdir, lib_lean, "-o", lib_olean, "-c", lib_c], check=True, env=env, cwd=vdir)
-            for k in arities:
-                h_lean = os.path.join(vdir, f"H{k}.lean")
-                h_olean = os.path.join(vdir, f"H{k}.olean")
-                h_c = os.path.join(vdir, f"H{k}.c")
-                with open(h_lean, "w") as f:
-                    f.write(make_harness(k))
-                t0 = time.monotonic()
-                subprocess.run([tc_bin, "-R", vdir, h_lean, "-o", h_olean, "-c", h_c], check=True, env=env, cwd=vdir)
-                dt = round(time.monotonic() - t0, 3)
-                with open(h_c) as f:
-                    txt = f.read()
-                rec = {
-                    "toolchain": tc_name,
-                    "variant": v,
-                    "k": k,
-                    "c_bytes": len(txt.encode()),
-                    "c_lines": txt.count("\n"),
-                    "worst_fn_lines": worst_fn_lines(txt),
-                    "compile_s": dt,
-                }
-                results.append(rec)
-                print(f"  {v:18s} k={k:2d}  c_bytes={rec['c_bytes']:9d}  c_lines={rec['c_lines']:7d}  worst_fn={rec['worst_fn_lines']:7d}  {dt:.2f}s", flush=True)
+            for shape in shapes:
+                # Only need homogeneous for original/noinline_helpers to compare, or run all fast
+                if shape == "homogeneous" and v not in ("original", "noinline_readers", "single_call", "noinline_helpers", "inline_isobject"):
+                    continue
+                for k in arities:
+                    h_lean = os.path.join(vdir, f"H_{shape}_{k}.lean")
+                    h_olean = os.path.join(vdir, f"H_{shape}_{k}.olean")
+                    h_c = os.path.join(vdir, f"H_{shape}_{k}.c")
+                    with open(h_lean, "w") as f:
+                        f.write(make_harness(k, shape))
+                    t0 = time.monotonic()
+                    subprocess.run([tc_bin, "-R", vdir, h_lean, "-o", h_olean, "-c", h_c], check=True, env=env, cwd=vdir)
+                    dt = round(time.monotonic() - t0, 3)
+                    with open(h_c) as f:
+                        txt = f.read()
+                    rec = {
+                        "toolchain": tc_name,
+                        "shape": shape,
+                        "variant": v,
+                        "k": k,
+                        "c_bytes": len(txt.encode()),
+                        "c_lines": txt.count("\n"),
+                        "worst_fn_lines": worst_fn_lines(txt),
+                        "compile_s": dt,
+                    }
+                    results.append(rec)
+                    print(f"  {shape:11s} {v:17s} k={k:2d}  c_lines={rec['c_lines']:7d}  worst_fn={rec['worst_fn_lines']:7d}  {dt:.2f}s", flush=True)
 
 with open(OUT_JSON, "w") as f:
     json.dump(results, f, indent=2)

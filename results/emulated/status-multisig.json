@@ -1,0 +1,2170 @@
+{
+ "campaign": "multisig",
+ "running": false,
+ "meta": {
+  "name": "multisig",
+  "image": "stitch-winnow:b1e42535decd",
+  "commit": "b1e42535decd8aa6e5dbfe8d2b6a0fa04097c293",
+  "ident": "b1e42535decd",
+  "jobs": 2,
+  "secs": 120,
+  "only": "taproot_account,timelocked_account,recovery_keys_account,reread,fund,fund_more,create_spend,sign,combine,travel,review,finalize,tamper_drop,tamper_flip,tamper_copy,tamper_set,wsh_*",
+  "timeout_ms": 20000,
+  "started": 1798235783.0678122,
+  "container": "stitch-winnow-multisig"
+ },
+ "stats": {
+  "workers": 2,
+  "elapsed_secs": 245.9,
+  "execs": 300,
+  "execs_per_sec": 1.0,
+  "edges_covered": 17781,
+  "edges_total": 341739,
+  "corpus": 157,
+  "crashes_saved": 0,
+  "crashing_execs": 0,
+  "exec_bail_rate": 0.867,
+  "call_bail_rate": 0.109,
+  "endpoints": [
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_frame_roundtrip",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_reassembler_new",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_reassembler_feed",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_router_new",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_router_recv",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_version_grammar",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_firmware_handshake",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_jail_new",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_jail_cmd",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_policy_check",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 20,
+    "missing_attr_reads": [],
+    "name": "ledger_session_new",
+    "ok": 20,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_display_address",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 3,
+    "bail_rate": 0.158,
+    "bail_reasons": [
+     {
+      "reason": "invalidSpend",
+      "count": 3
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 19,
+    "missing_attr_reads": [],
+    "name": "ledger_sign_and_finalize",
+    "ok": 16,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Ledger.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_hostile_device",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 33,
+    "bail_rate": 0.188,
+    "bail_reasons": [
+     {
+      "reason": "invalidDescriptor",
+      "count": 33
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 176,
+    "missing_attr_reads": [],
+    "name": "nested_account",
+    "ok": 143,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 6,
+    "missing_attr_reads": [],
+    "name": "nested_reread",
+    "ok": 6,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 7,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "account",
+      "after": "nested_account",
+      "calls": 136,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 141,
+    "missing_attr_reads": [],
+    "name": "nested_fund",
+    "ok": 141,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 27,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "coins",
+      "after": "nested_fund",
+      "calls": 103,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 108,
+    "missing_attr_reads": [],
+    "name": "nested_fund_more",
+    "ok": 108,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 16,
+    "timeouts": 0
+   },
+   {
+    "bail": 16,
+    "bail_rate": 0.133,
+    "bail_reasons": [
+     {
+      "reason": "insufficientFunds",
+      "count": 14
+     },
+     {
+      "reason": "invalidSpend",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [
+     {
+      "input": "coins",
+      "after": "nested_fund_more",
+      "calls": 95,
+      "ok_rate": 0.926
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 120,
+    "missing_attr_reads": [],
+    "name": "nested_spend",
+    "ok": 104,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 22,
+    "timeouts": 0
+   },
+   {
+    "bail": 62,
+    "bail_rate": 0.816,
+    "bail_reasons": [
+     {
+      "reason": "nobody signs",
+      "count": 57
+     },
+     {
+      "reason": "invalidSpend",
+      "count": 2
+     },
+     {
+      "reason": "noSignerKey",
+      "count": 2
+     },
+     {
+      "reason": "missingField",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [
+     {
+      "input": "spend",
+      "after": "nested_tamper_flip",
+      "calls": 51,
+      "ok_rate": 0.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 76,
+    "missing_attr_reads": [],
+    "name": "nested_sign",
+    "ok": 14,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 10,
+    "timeouts": 0
+   },
+   {
+    "bail": 2,
+    "bail_rate": 0.182,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 1
+     },
+     {
+      "reason": "inconsistentCounts",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 11,
+    "missing_attr_reads": [],
+    "name": "nested_combine",
+    "ok": 9,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 15,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 19,
+    "missing_attr_reads": [],
+    "name": "nested_travel",
+    "ok": 19,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 15,
+    "timeouts": 0
+   },
+   {
+    "bail": 3,
+    "bail_rate": 1.0,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 3
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 3,
+    "missing_attr_reads": [],
+    "name": "nested_review",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 4,
+    "timeouts": 0
+   },
+   {
+    "bail": 10,
+    "bail_rate": 1.0,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 8
+     },
+     {
+      "reason": "invalidSpend",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 10,
+    "missing_attr_reads": [],
+    "name": "nested_finalize",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 61,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 12,
+    "missing_attr_reads": [],
+    "name": "nested_tamper_drop",
+    "ok": 12,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 21,
+    "timeouts": 0
+   },
+   {
+    "bail": 5,
+    "bail_rate": 0.065,
+    "bail_reasons": [
+     {
+      "reason": "malformed",
+      "count": 3
+     },
+     {
+      "reason": "unsupportedVersion",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [
+     {
+      "input": "spend",
+      "after": "nested_tamper_set",
+      "calls": 55,
+      "ok_rate": 0.982
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 77,
+    "missing_attr_reads": [],
+    "name": "nested_tamper_flip",
+    "ok": 72,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 17,
+    "timeouts": 0
+   },
+   {
+    "bail": 3,
+    "bail_rate": 0.214,
+    "bail_reasons": [
+     {
+      "reason": "malformed",
+      "count": 3
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 14,
+    "missing_attr_reads": [],
+    "name": "nested_tamper_copy",
+    "ok": 11,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 10,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "spend",
+      "after": "nested_spend",
+      "calls": 58,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Nested.lean",
+    "invoked": 79,
+    "missing_attr_reads": [],
+    "name": "nested_tamper_set",
+    "ok": 79,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 20,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 36,
+    "missing_attr_reads": [],
+    "name": "taproot_account",
+    "ok": 36,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 126,
+    "missing_attr_reads": [],
+    "name": "timelocked_account",
+    "ok": 126,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 90,
+    "missing_attr_reads": [],
+    "name": "recovery_keys_account",
+    "ok": 90,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 11,
+    "missing_attr_reads": [],
+    "name": "reread",
+    "ok": 11,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "account",
+      "after": "timelocked_account",
+      "calls": 100,
+      "ok_rate": 1.0
+     },
+     {
+      "input": "account",
+      "after": "recovery_keys_account",
+      "calls": 62,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 228,
+    "missing_attr_reads": [],
+    "name": "fund",
+    "ok": 228,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "coins",
+      "after": "fund",
+      "calls": 52,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 55,
+    "missing_attr_reads": [],
+    "name": "fund_more",
+    "ok": 55,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 27,
+    "bail_rate": 0.124,
+    "bail_reasons": [
+     {
+      "reason": "insufficientFunds",
+      "count": 14
+     },
+     {
+      "reason": "invalidSpend",
+      "count": 13
+     }
+    ],
+    "by_previous_call": [
+     {
+      "input": "coins",
+      "after": "fund",
+      "calls": 166,
+      "ok_rate": 0.928
+     },
+     {
+      "input": "coins",
+      "after": "fund_more",
+      "calls": 46,
+      "ok_rate": 0.695
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 217,
+    "missing_attr_reads": [],
+    "name": "create_spend",
+    "ok": 190,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 17,
+    "bail_rate": 0.739,
+    "bail_reasons": [
+     {
+      "reason": "invalidSpend",
+      "count": 7
+     },
+     {
+      "reason": "nobody signs",
+      "count": 6
+     },
+     {
+      "reason": "noSignerKey",
+      "count": 3
+     },
+     {
+      "reason": "missingField",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 23,
+    "missing_attr_reads": [],
+    "name": "sign",
+    "ok": 6,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 6,
+    "timeouts": 0
+   },
+   {
+    "bail": 3,
+    "bail_rate": 0.176,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 2
+     },
+     {
+      "reason": "inconsistentCounts",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 17,
+    "missing_attr_reads": [],
+    "name": "combine",
+    "ok": 14,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 12,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "spend",
+      "after": "tamper_set",
+      "calls": 127,
+      "ok_rate": 1.0
+     },
+     {
+      "input": "spend",
+      "after": "create_spend",
+      "calls": 80,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 222,
+    "missing_attr_reads": [],
+    "name": "travel",
+    "ok": 222,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 16,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 2,
+    "missing_attr_reads": [],
+    "name": "review",
+    "ok": 2,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 8,
+    "timeouts": 0
+   },
+   {
+    "bail": 4,
+    "bail_rate": 0.8,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 3
+     },
+     {
+      "reason": "invalidSpend",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 5,
+    "missing_attr_reads": [],
+    "name": "finalize",
+    "ok": 1,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 8,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "spend",
+      "after": "travel",
+      "calls": 72,
+      "ok_rate": 1.0
+     },
+     {
+      "input": "spend",
+      "after": "create_spend",
+      "calls": 56,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 144,
+    "missing_attr_reads": [],
+    "name": "tamper_drop",
+    "ok": 144,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 14,
+    "timeouts": 0
+   },
+   {
+    "bail": 3,
+    "bail_rate": 0.037,
+    "bail_reasons": [
+     {
+      "reason": "trailingBytes",
+      "count": 2
+     },
+     {
+      "reason": "malformed",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [
+     {
+      "input": "spend",
+      "after": "travel",
+      "calls": 56,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 81,
+    "missing_attr_reads": [],
+    "name": "tamper_flip",
+    "ok": 78,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 14,
+    "timeouts": 0
+   },
+   {
+    "bail": 2,
+    "bail_rate": 0.125,
+    "bail_reasons": [
+     {
+      "reason": "trailingBytes",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 16,
+    "missing_attr_reads": [],
+    "name": "tamper_copy",
+    "ok": 14,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 10,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "spend",
+      "after": "tamper_drop",
+      "calls": 132,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Taproot.lean",
+    "invoked": 148,
+    "missing_attr_reads": [],
+    "name": "tamper_set",
+    "ok": 148,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 12,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "address",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "address_program",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "block",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "broadcast_store",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "census",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "control_block",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "descriptor",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "device_sync",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "dns_json",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ecdsa_der",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 3,
+    "bail_rate": 0.375,
+    "bail_reasons": [
+     {
+      "reason": "refused",
+      "count": 3
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 8,
+    "missing_attr_reads": [],
+    "name": "ecdsa_sign",
+    "ok": 5,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ecdsa_verify",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "filter",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "framing",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 3,
+    "bail_rate": 0.5,
+    "bail_reasons": [
+     {
+      "reason": "refused",
+      "count": 3
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 6,
+    "missing_attr_reads": [],
+    "name": "funding_sources",
+    "ok": 3,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "import_bundle",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_commands",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "ledger_frames",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "messages",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "persisted_peers",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "person_paste",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "psbt",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "range_scan",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 1,
+    "bail_rate": 0.333,
+    "bail_reasons": [
+     {
+      "reason": "refused",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 3,
+    "missing_attr_reads": [],
+    "name": "schnorr_sign",
+    "ok": 2,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "secpct_arithmetic",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "segwit_descriptor",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "segwit_spend",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "silent_payment_address",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "silent_payment_keys",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "transaction",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Targets.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_state",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "new_wallet",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_with_a_send",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_receive",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_mine",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_send",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_confirm",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_bump",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_conflict",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_roll_back",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_reconfirm",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/WalletStubs.lean",
+    "invoked": 0,
+    "missing_attr_reads": [],
+    "name": "wallet_reopen",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 131,
+    "missing_attr_reads": [],
+    "name": "wsh_account",
+    "ok": 131,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 56,
+    "missing_attr_reads": [],
+    "name": "wsh_xpub_account",
+    "ok": 56,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 15,
+    "missing_attr_reads": [],
+    "name": "wsh_reread",
+    "ok": 15,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "account",
+      "after": "wsh_account",
+      "calls": 103,
+      "ok_rate": 1.0
+     },
+     {
+      "input": "account",
+      "after": "wsh_xpub_account",
+      "calls": 28,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 177,
+    "missing_attr_reads": [],
+    "name": "wsh_fund",
+    "ok": 177,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [
+     {
+      "input": "coins",
+      "after": "wsh_fund",
+      "calls": 117,
+      "ok_rate": 1.0
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 117,
+    "missing_attr_reads": [],
+    "name": "wsh_fund_more",
+    "ok": 117,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 84,
+    "bail_rate": 0.509,
+    "bail_reasons": [
+     {
+      "reason": "more than the coins hold",
+      "count": 84
+     }
+    ],
+    "by_previous_call": [
+     {
+      "input": "coins",
+      "after": "wsh_fund_more",
+      "calls": 97,
+      "ok_rate": 0.237
+     },
+     {
+      "input": "coins",
+      "after": "wsh_fund",
+      "calls": 33,
+      "ok_rate": 0.879
+     }
+    ],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 165,
+    "missing_attr_reads": [],
+    "name": "wsh_spend",
+    "ok": 81,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 0,
+    "timeouts": 0
+   },
+   {
+    "bail": 11,
+    "bail_rate": 0.478,
+    "bail_reasons": [
+     {
+      "reason": "nobody signs",
+      "count": 8
+     },
+     {
+      "reason": "noSignerKey",
+      "count": 2
+     },
+     {
+      "reason": "invalidSpend",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 23,
+    "missing_attr_reads": [],
+    "name": "wsh_sign",
+    "ok": 12,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 82,
+    "timeouts": 0
+   },
+   {
+    "bail": 8,
+    "bail_rate": 0.421,
+    "bail_reasons": [
+     {
+      "reason": "no fixed key",
+      "count": 6
+     },
+     {
+      "reason": "missingField",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 19,
+    "missing_attr_reads": [],
+    "name": "wsh_sign_fixed",
+    "ok": 11,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 13,
+    "timeouts": 0
+   },
+   {
+    "bail": 5,
+    "bail_rate": 0.25,
+    "bail_reasons": [
+     {
+      "reason": "no fixed key",
+      "count": 5
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 20,
+    "missing_attr_reads": [],
+    "name": "wsh_sign_fixed_one",
+    "ok": 15,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 7,
+    "timeouts": 0
+   },
+   {
+    "bail": 13,
+    "bail_rate": 0.65,
+    "bail_reasons": [
+     {
+      "reason": "no fixed key",
+      "count": 11
+     },
+     {
+      "reason": "missingField",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 20,
+    "missing_attr_reads": [],
+    "name": "wsh_sign_fixed_badly",
+    "ok": 7,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 77,
+    "timeouts": 0
+   },
+   {
+    "bail": 4,
+    "bail_rate": 0.5,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 4
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 8,
+    "missing_attr_reads": [],
+    "name": "wsh_combine",
+    "ok": 4,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 84,
+    "timeouts": 0
+   },
+   {
+    "bail": 1,
+    "bail_rate": 0.056,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 18,
+    "missing_attr_reads": [],
+    "name": "wsh_travel",
+    "ok": 17,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 12,
+    "timeouts": 0
+   },
+   {
+    "bail": 2,
+    "bail_rate": 0.667,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 3,
+    "missing_attr_reads": [],
+    "name": "wsh_review",
+    "ok": 1,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 5,
+    "timeouts": 0
+   },
+   {
+    "bail": 1,
+    "bail_rate": 1.0,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 1,
+    "missing_attr_reads": [],
+    "name": "wsh_finalize",
+    "ok": 0,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 6,
+    "timeouts": 0
+   },
+   {
+    "bail": 2,
+    "bail_rate": 0.167,
+    "bail_reasons": [
+     {
+      "reason": "malformed",
+      "count": 2
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 12,
+    "missing_attr_reads": [],
+    "name": "wsh_tamper_drop",
+    "ok": 10,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 79,
+    "timeouts": 0
+   },
+   {
+    "bail": 6,
+    "bail_rate": 0.4,
+    "bail_reasons": [
+     {
+      "reason": "missingField",
+      "count": 2
+     },
+     {
+      "reason": "malformed",
+      "count": 2
+     },
+     {
+      "reason": "truncated",
+      "count": 1
+     },
+     {
+      "reason": "duplicateKey",
+      "count": 1
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 15,
+    "missing_attr_reads": [],
+    "name": "wsh_tamper_flip",
+    "ok": 9,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 157,
+    "timeouts": 0
+   },
+   {
+    "bail": 8,
+    "bail_rate": 0.421,
+    "bail_reasons": [
+     {
+      "reason": "malformed",
+      "count": 8
+     }
+    ],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 19,
+    "missing_attr_reads": [],
+    "name": "wsh_tamper_copy",
+    "ok": 11,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 13,
+    "timeouts": 0
+   },
+   {
+    "bail": 0,
+    "bail_rate": 0.0,
+    "bail_reasons": [],
+    "by_previous_call": [],
+    "crashes": 0,
+    "file": "/project/harness/Wsh.lean",
+    "invoked": 16,
+    "missing_attr_reads": [],
+    "name": "wsh_tamper_set",
+    "ok": 16,
+    "reachable": true,
+    "skipped_invalid": 0,
+    "skipped_missing_input": 12,
+    "timeouts": 0
+   }
+  ],
+  "mutations": [
+   {
+    "op": "append",
+    "applied": 22,
+    "new_coverage": 6
+   },
+   {
+    "op": "insert",
+    "applied": 23,
+    "new_coverage": 12
+   },
+   {
+    "op": "delete",
+    "applied": 13,
+    "new_coverage": 1
+   },
+   {
+    "op": "rewire",
+    "applied": 9,
+    "new_coverage": 3
+   },
+   {
+    "op": "splice",
+    "applied": 21,
+    "new_coverage": 12
+   },
+   {
+    "op": "regen_call_params",
+    "applied": 8,
+    "new_coverage": 1
+   },
+   {
+    "op": "duplicate_call",
+    "applied": 6,
+    "new_coverage": 1
+   },
+   {
+    "op": "havoc",
+    "applied": 122,
+    "new_coverage": 19
+   },
+   {
+    "op": "i2s",
+    "applied": 0,
+    "new_coverage": 0
+   },
+   {
+    "op": "tokens",
+    "applied": 11,
+    "new_coverage": 2
+   },
+   {
+    "op": "regen_param",
+    "applied": 15,
+    "new_coverage": 1
+   },
+   {
+    "op": "param_crossover",
+    "applied": 18,
+    "new_coverage": 2
+   },
+   {
+    "op": "lower_or_regen_tail",
+    "applied": 0,
+    "new_coverage": 0
+   },
+   {
+    "op": "i2s_strings",
+    "applied": 0,
+    "new_coverage": 0
+   },
+   {
+    "op": "elements",
+    "applied": 0,
+    "new_coverage": 0
+   }
+  ],
+  "learned_tokens": []
+ },
+ "report": [
+  "mostly bails (>=80%, 1):",
+  "  nested_sign  82% of 76: \"nobody signs\" x57, \"invalidSpend\" x2, \"noSignerKey\" x2",
+  "depends on where an input came from (the stub that made or last used that object; the fuzzer learns these pairs. Act only when the low one should work: a different kind of object behind one type gets its own type):",
+  "  wsh_spend(coins): ok 24% when coins last came from wsh_fund_more, 88% when from wsh_fund",
+  "often skipped because an input object was missing (7): its producer bailed or returned no object",
+  "  nested_finalize  skipped 61x, ran 10x",
+  "  nested_tamper_drop  skipped 21x, ran 12x",
+  "  wsh_sign  skipped 82x, ran 23x",
+  "  wsh_sign_fixed_badly  skipped 77x, ran 20x",
+  "  wsh_combine  skipped 84x, ran 8x",
+  "  wsh_tamper_drop  skipped 79x, ran 12x",
+  "  wsh_tamper_flip  skipped 157x, ran 15x",
+  "never called (51): ledger_frame_roundtrip, ledger_reassembler_new, ledger_reassembler_feed, ledger_router_new, ledger_router_recv, ledger_version_grammar, ledger_firmware_handshake, ledger_jail_new, ledger_jail_cmd, ledger_policy_check, ledger_display_address, ledger_hostile_device, address, address_program, block, broadcast_store, census, control_block, descriptor, device_sync, dns_json, ecdsa_der, ecdsa_verify, filter, framing, import_bundle, ledger_commands, ledger_frames, messages, persisted_peers, person_paste, psbt, range_scan, secpct_arithmetic, segwit_descriptor, segwit_spend, silent_payment_address, silent_payment_keys, transaction, wallet_state ..."
+ ]
+}
