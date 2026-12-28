@@ -1,8 +1,8 @@
 # What the fuzzer found
 
-Two rounds are recorded here:
+Three rounds are recorded here (plus the 2026-12-26/27 stock-Lean `v4.35.0` native `arm64` reruns below):
 
-- **2026-12-26 (post-fix verification):** `winnow-lean` branch `ledger-integrity-hardening` (`61073d1`, fixing Findings #7 and #8 plus adding `LedgerError.integrityFault?`, persistent `SignerRecord.tampered` quarantine, and `Multisig.singleDeviceSpend?`), verified with 105 native `--lang lean` endpoints (`0` crashes across 77,236 programs / 592,420 calls).
+- **2026-12-26 (post-fix verification):** `winnow-lean` branch `ledger-integrity-hardening` (`61073d1`, fixing Findings #7 and #8 plus adding `LedgerError.integrityFault?`, persistent `SignerRecord.tampered` quarantine, and `Multisig.singleDeviceSpend?`), verified across 14 of the 105 native `--lang lean` endpoints (9 protocol + 5 signing/MITM stubs; `0` crashes across 77,236 programs / 592,420 calls).
 - **2026-12-25 (`v0.9.46` discovery round):** native `STITCH++ --lang lean` (104 endpoints, 14 object types, 31 datatypes) on `winnow-lean v0.9.46` (`b1e42535decd`, toolchain `leanplusplus/lean4:v4.38.0-lnpp.3`), adding full stateful harnesses for `Winnow.Ledger` (9 modules, 1,724 LOC), static nested quorums (`Members` / `makeNestedDescriptor` / `members` / `recoveryMemberCount` / `policySummary`), pure-xpub SegWit v0 accounts (`wsh_xpub_account`), and `Wallet.open` (`wallet_reopen`).
 - **2026-11-27 (historical):** legacy `stitch-fuzz==0.2.0` C++ bridge on `winnow-lean` commits `8218927` / `15725bb`.
 
@@ -67,7 +67,7 @@ The same pending transaction is counted as `599,692` before confirmation and `99
 
 ## 7. Accepted Ledger firmware / Bitcoin app version strings fail `SignerFirmware.ofJV` (found on `v0.9.46`, fixed in `61073d1`)
 
-- **Where:** `Client.lengthPrefixedText` (`Lean/Winnow/Ledger/Firmware.lean:212-217`) accepts up to 255 ASCII bytes; `Firmware.Version.parse?` (`Firmware.lean:49-56`) splits on `"-"` and ignores arbitrary-length suffixes; `Verdict.allowsPairing` (`Firmware.lean:156`) returns `true` for `.current`, `.unlisted`, and `.unreadable`; `Verdict.allowsBitcoinApp` (`Firmware.lean:162`) returns `true` for `.current` (including suffixes like `"2.6.1-..."`). `pairLedger` (`LeanApp/WinnowApp/Real/Multisig.lean:797`) persists both strings through `SignerFirmware.toJV`, but `SignerFirmware.ofJV` (`Lean/Winnow/Wallet/SignerRecord.lean:48`) rejects `os.length > 32` or `bitcoinApp.length > 32` as `dataCorrupted`.
+- **Where:** `Client.lengthPrefixedText` (`Lean/Winnow/Ledger/Firmware.lean:211-216`) accepts up to 255 ASCII bytes; `Firmware.Version.parse?` (`Firmware.lean:50-58`) splits on `"-"` and ignores arbitrary-length suffixes; `Verdict.allowsPairing` (`Firmware.lean:156`) returns `true` for `.current`, `.unlisted`, and `.unreadable`; `Verdict.allowsBitcoinApp` (`Firmware.lean:162`) returns `true` for `.current` (including suffixes like `"2.6.1-..."`). `pairLedger` (`LeanApp/WinnowApp/Real/Multisig.lean:797`) persists both strings through `SignerFirmware.toJV`, but `SignerFirmware.ofJV` (`Lean/Winnow/Wallet/SignerRecord.lean:48`) rejects `os.length > 32` or `bitcoinApp.length > 32` as `dataCorrupted`.
 - **Found by:** `ledger_firmware_handshake` (`ledger-proto:c2`, 20 saved crashes, 1,211 crashing execs in 120s).
 - **Example crash trace (`ledger-proto:c2`):**
 
@@ -86,11 +86,11 @@ The same pending transaction is counted as `599,692` before confirmation and `99
   os (41 chars): verdict=Winnow.Ledger.Firmware.Verdict.unreadable, allowsPairing=true
   app (5 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsBitcoinApp=true
   SignerStore JSON written (269 bytes), read back: refused (dataCorrupted)
-2. Current semver OS with 33-char pre-release suffix:
+2. Current semver OS, 33 chars total (27-char pre-release suffix):
   os (33 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsPairing=true
   app (5 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsBitcoinApp=true
   SignerStore JSON written (260 bytes), read back: refused (dataCorrupted)
-3. Current semver Bitcoin app with 33-char pre-release suffix:
+3. Current semver Bitcoin app, 33 chars total (27-char pre-release suffix):
   os (5 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsPairing=true
   app (33 chars): verdict=Winnow.Ledger.Firmware.Verdict.current, allowsBitcoinApp=true
   SignerStore JSON written (260 bytes), read back: refused (dataCorrupted)
@@ -102,7 +102,7 @@ The same pending transaction is counted as `599,692` before confirmation and `99
 
 ## 8. BLE `Reassembler.receive` accepts zero-payload continuation frames and wraps `UInt16` sequence numbers (found on `v0.9.46`, fixed in `61073d1`)
 
-- **Where:** `BluetoothFraming.Reassembler.receive` (`Lean/Winnow/Ledger/Framing.lean:59-72`). It checks `frame.size ≥ 3` and `sequence == r.nextSequence` (`nextSequence : UInt16`), but never requires a continuation frame (`sequence != 0`) to carry at least 1 payload byte (nor guards `nextSequence` against wraparound from `0xFFFF` to `0`).
+- **Where:** `BluetoothFraming.Reassembler.receive` (`Lean/Winnow/Ledger/Framing.lean:59-73`). It checks `frame.size ≥ 3` and `sequence == r.nextSequence` (`nextSequence : UInt16`), but never requires a continuation frame (`sequence != 0`) to carry at least 1 payload byte (nor guards `nextSequence` against wraparound from `0xFFFF` to `0`).
 - **Found by:** `ledger_reassembler_feed` (`ledger-proto:c1`, 20 saved crashes, 31 crashing execs in 120s).
 - **Example crash trace (`ledger-proto:c1`):**
 
@@ -181,7 +181,7 @@ Notes:
 
 Before the fix, `StubFn (α → φ)` branched on `if (Arg.spec α).isObject` and inlined `Arg.make` (`Between`, `Pick`, `Flags`, `Bool`) recursively into every endpoint registration lambda, duplicating continuations exponentially (`2^k`).
 
-| Build snapshot | 5 harness `.c` files | Worst `Taproot.c` fn | `worker` binary | Total sancov guards |
+| Build snapshot | 5 harness `.c` files | Worst `Taproot.c` fn | `worker` binary | Reported map slots (`edges_total`) |
 |---|---:|---:|---:|---:|
 | Original (`if isObject` + inlined `Arg.make`) | 29.7 MB (`Taproot.c` 8.5M, `Nested.c` 8.1M, `Wsh.c` 7.3M, `Ledger.c` 3.5M, `WalletStubs.c` 2.3M) | 87,660 lines | 130 MB | 808,484 |
 | Intermediate (`let isObj := ...`, no `@[noinline]`) | 19.5 MB (`Taproot.c` 5.4M, `Nested.c` 5.2M, `Wsh.c` 4.7M, `Ledger.c` 2.7M, `WalletStubs.c` 1.5M) | 53,399 lines | 105 MB | 577,674 |
@@ -202,7 +202,7 @@ Controlled 60s, 2-worker runs on `--only 'schnorr_sign,ecdsa_sign,ecdsa_verify,s
 - **2026-12-25:**
   - Startup PBKDF2 cost: `TestKit.Stitch.everyMaster` ran 13 × 2,048 PBKDF2-HMAC-SHA512 rounds at every worker/triage startup (~41s under QEMU). `Common.lean` now pre-populates `TestKit.masterCache` from exact verified 64-byte seeds via `HDKey.ofSeed`, and caches derived `keyExpression`s (`m/86'/1'/0'`), dropping crash replay from 47.4s to 1.3s while keeping `Multisig.signerExpression` live on `Simulator`.
   - QEMU core dumps during crash triage: `abort()` under `qemu-x86_64` wrote multi-GB `qemu_worker_*.core` files over virtiofs, hitting triage timeouts and misclassifying `ledger_firmware_handshake` check failures as `timeout`. Added `--ulimit core=0` to `stitchplusplus/cli/stitch_fuzz/docker.py`.
-  - `leanplusplus/lean4` package options: added `[lean.options] compiler.ownership.check = false` support and `[lean] extra_modules = ["Fuzz"]` in `stitch-build` so `Fuzz.lean` initializes without colliding with `StitchMain`'s `main`.
+  - `leanplusplus/lean4` package options: added `[lean.options] compiler.ownership.check = false` support and `[lean] extra_modules = ["Fuzz"]` in `stitch-build` so `Fuzz.lean` initializes without colliding with `StitchMain`'s `main`, and sorted Lean's numbered shared libraries (`libleanshared_N`) in descending numeric order (`stitch-build:248`) so higher-numbered shared objects precede lower ones on the link line.
 - **2026-11-27:**
   - Lean's unwinder was linked ahead of `libgcc_s`, aborting every bail (fixed via `-Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state`, now built into `stitch-build`).
   - Image `$CC` picked up Lean's bundled clang first (fixed via `PATH` ordering).
@@ -281,4 +281,33 @@ The 2026-12-26 filter misspelled `ledger_router_recv` as `ledger_router_feed`, e
 - `ledger_router_recv` executed `486,221` calls (`445,974` ok, `40,247` bail, `8.3%`) unpatched and `561,779` calls (`457,640` ok, `104,139` bail, `18.5%`) patched.
 - **Non-empty first-frame replay (`results/crashes/finding8_nonempty_f0.stp`):** Call #1 sends a 6-byte first frame delivering 1 payload byte (`buf=1`, `expected=some 38192`), which returns `ok` on both builds; call #2 sends a 3-byte empty continuation (`seq=1`), failing the progress check on unpatched `v0.9.45` and bailing cleanly (`"transport"`) on patched `v0.9.45`.
 - **`ledger-frames` byte-target baseline (`scripts/run_ledger_frames_baseline.py`, `results/ledger_frames_baseline.json`):** With the hand-written 2-frame seed (`0500000003aabb050001cc`), the continuation check hits on `123/300` seeds at 1,000 iterations and `299/300` seeds at 10,000 iterations (median of hitting trials `1,340`; seeds 1–5 hit at `6972, 1708, miss, 384, 43`). Without the hand-written 2-frame seed (retaining empty + 1-frame seeds), it hits on `0/100` seeds at both 1,000 and 10,000 iterations; adding 3-byte header stamping restores hits to `100/100` seeds within 1,000 iterations (conventional sample median `27.5`, max `270`).
-- **Stock `v4.35.0` proof log (`results/stock_v435_proof_build.log`):** `Winnow.Proofs.LedgerSeamProofs` (including `asDouble_ofDouble_zero` and `frames_receive_roundtrip`) builds with zero module-local warnings on stock `leanprover/lean4:v4.35.0` (standard axioms `[propext, Classical.choice, Quot.sound]` only; see log for exact timing, overlay commit, overlaid files, and verbatim axiom-check script).
+- **Stock `v4.35.0` proof log (`results/stock_v435_proof_build.log`):** `Winnow.Proofs.LedgerSeamProofs` (including `asDouble_ofDouble_zero` and `frames_receive_roundtrip`) builds with zero module-local warnings on stock `leanprover/lean4:v4.35.0` (standard axioms `[propext, Classical.choice, Quot.sound]` only; overlaid from `1ab1386`; see log for exact timing, overlay commit, overlaid file SHA-256 digests, and verbatim axiom-check script).
+
+---
+
+## 2026-12-28 pinned stock-Lean `v4.35.0` multi-run reproduction (A1) & compiler/runtime probes (A3)
+
+### Multi-run pinned stock-Lean `v4.35.0` campaigns (`results/stock_a1/`)
+
+Built directly from the pinned `stitch-stock-v0945.toml` (`ident = "6d469cff12a9"`) and discovery harness `4c52a02` on native `linux/arm64` (`Darwin 27.3.0 arm64` host, STITCH++ `3dc2f77`, 4 workers, 60 s per run, 11-stub Ledger slice), plus a 3-run patched control using the exact 4-file overlay from `1ab1386` (`Firmware.lean`, `Framing.lean`, `SignerRecord.lean`, `LedgerSeamProofs.lean`, matching `results/stock_v435_proof_build.log`):
+
+| Run (`stock v4.35.0`, `linux/arm64`, 11 stubs) | `ident` | Programs | Agg. Exec/s | Calls (incl. fails) | Agg. Calls/s | Edges (max / slots) | Call Bail | Saved Fails (ep. fails) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `buggy_v0945_r1` (`6d469cff`) | `6d469cff12a9` | 924,715 | 15,411.9 | 7,202,572 | 120,042.9 | 3,464 / 338,199 | 29.0% | 40 (26,022; #7 & #8) |
+| `buggy_v0945_r2` (`6d469cff`) | `6d469cff12a9` | 838,611 | 13,976.9 | 5,965,274 | 99,421.2 | 3,471 / 338,199 | 27.6% | 40 (27,977; #7 & #8) |
+| `buggy_v0945_r3` (`6d469cff`) | `6d469cff12a9` | 845,281 | 14,088.0 | 6,201,808 | 103,363.5 | 3,469 / 338,199 | 31.1% | 40 (48,207; #7 & #8) |
+| `patched_overlay_r1` (4-file `1ab1386`) | `local` | 932,400 | 15,540.0 | 6,578,664 | 109,644.4 | 3,451 / 338,549 | 29.6% | **0** (0) |
+| `patched_overlay_r2` (4-file `1ab1386`) | `local` | 906,332 | 15,105.5 | 6,854,688 | 114,244.8 | 3,436 / 338,549 | 32.9% | **0** (0) |
+| `patched_overlay_r3` (4-file `1ab1386`) | `local` | 816,301 | 13,605.0 | 5,847,693 | 97,461.6 | 3,437 / 338,549 | 31.9% | **0** (0) |
+
+Totals: `2,608,607` programs (`19,369,654` calls) across 3 buggy runs (3/3 caught both `#7` and `#8`), and `2,655,033` programs (`19,281,045` calls) across 3 patched 4-file overlay runs with **0 failures** (`results/stock_a1/summary.json`).
+
+### Expanded `StubFn` lowering & `ByteArray.get!` probes (`results/stubfn_arity_stock.json`, `results/bytearray_get_probe.json`)
+
+- **Compiled call-site mechanism (`scripts/bench_stubfn_arity.py`, 13 variants on stock `v4.35.0` and `v4.37.0`):**
+  - Variants whose compiled `StubFn.run` instance retains **two recursive call sites** grow exponentially (`k=10` mixed-scalar lines: `original_inline_readers` `236,831` / `222,892`, timeout at `k=11` on `v4.35.0` and `k=12` on `v4.37.0`; `two_calls_noinline` `261,715` / `241,606`, compiles `k=12` at `1,072,596` / `945,359`; `one_call_multitest` `162,276` / `148,222`, timeout at `k=11` / `k=12`; `one_call_let_after_bound_fx` identical `162,276` / `148,222`).
+  - Variants leaving **one recursive call site** grow linearly (`one_call_let_after` `1,997`, `one_call_three_tests_before` `1,881` / `1,749`, `one_call_pair_after` `1,943`, `one_call_tuple` `1,639`, `noinline_helpers` `1,291`, `inline_isobject` `906`), and compile `k=24` in `0.20–0.26 s` (`2,643–5,449` lines). Setting `compiler.small 0` on `one_call_multitest` (`one_call_multitest_small0`) drops `k=10` to `2,009` on both toolchains, isolating Lean's simplifier continuation-copying threshold (`default 1`).
+  - Applying `@[inline]` to `ArgSpec.isObject` alone on the two-call instance (`two_calls_inline_isobject_only`) emits small C (`1,105` at `k=10`, `1,401` at `k=13`), but still performs exponential compile-time work and hits Lean's default `200,000`-heartbeat timeout at `k=14` on both toolchains.
+  - `attribute [inline] Arg.spec` is a complete no-op (`24/24` byte-identical outputs across `inline_isobject` vs `inline_isobject_no_argspec`).
+- **`ByteArray` out-of-bounds abort probe (`scripts/probe_bytearray_get.py`, `LEAN_ABORT_ON_PANIC=1`):**
+  - On stock `v4.35.0` and `v4.37.0`, `ByteArray.empty.get! 0` returns `0` (`rc=0`) and `ByteArray.empty.set! 0 42` is a no-op (`rc=0`), whereas bracket indexing `ByteArray.empty[0]!` aborts (`rc=-6`, `PANIC at outOfBounds Init.GetElem:18:2: index out of bounds`) and `(#[] : Array UInt8)[0]!` aborts (`rc=-6`, `Error: index out of bounds`). On `v4.38.0-lnpp.3`, all four abort (`rc=-6`).

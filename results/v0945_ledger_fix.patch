@@ -1,7 +1,18 @@
 diff --git a/Lean/Winnow/Ledger/Firmware.lean b/Lean/Winnow/Ledger/Firmware.lean
-index 954a12c..23a9180 100644
+index 954a12c..b6042d6 100644
 --- a/Lean/Winnow/Ledger/Firmware.lean
 +++ b/Lean/Winnow/Ledger/Firmware.lean
+@@ -17,8 +17,8 @@ What this module does about it, and no more:
+ * reads the OS version and model from the Ledger's home screen (the Bitcoin app cannot say what OS it
+   runs on, so pairing checks the OS before the app is opened);
+ * reads the Bitcoin app's name and version (`0xB0 0x01`) whenever the Bitcoin app is open — at pairing,
+-  policy registration, and signing — and refuses any Bitcoin app older than `bitcoinAppFloor` (2.6.0) on
+-  every model;
++  policy registration, address verification, and signing — and refuses any Bitcoin app older than
++  `bitcoinAppFloor` (2.6.0) on every model;
+ * holds the lowest OS version this phone accepts per model, in one table (`floor?`);
+ * gives verdicts the app shows and acts on (`verdict`, `bitcoinAppVerdict`).
+ 
 @@ -32,6 +32,9 @@ open Keys
  
  namespace Firmware
@@ -24,7 +35,20 @@ index 954a12c..23a9180 100644
    let (numbers, pre) := match text.splitOn "-" with
      | [n] => (n, false)
      | n :: _ => (n, true)
-@@ -151,11 +156,11 @@ def bitcoinAppVerdict (version : String) : Verdict :=
+@@ -107,6 +112,12 @@ def bitcoinAppFloor : Version := { major := 2, minor := 6, patch := 0 }
+ def isBitcoinAppName (name : String) : Bool :=
+   name == "Bitcoin" || name == "Bitcoin Test" || name == "Bitcoin Recovery"
+ 
++/-- Whether the open Bitcoin app matches the wallet's network ("Bitcoin" / "Bitcoin Recovery" on
++mainnet; "Bitcoin Test" on signet/testnet/regtest). -/
++def isBitcoinAppForNetwork (name : String) (isMainnet : Bool) : Bool :=
++  if isMainnet then name == "Bitcoin" || name == "Bitcoin Recovery"
++  else name == "Bitcoin Test"
++
+ end Firmware
+ 
+ /-- What a Ledger said about itself on its home screen. -/
+@@ -151,11 +162,11 @@ def bitcoinAppVerdict (version : String) : Verdict :=
    | none => .unreadable
    | some v => if v.older bitcoinAppFloor then .outdated bitcoinAppFloor else .current
  
@@ -40,6 +64,24 @@ index 954a12c..23a9180 100644
  
  /-- Whether a Bitcoin app version may pair, register a policy, or sign Taproot spends: only `current`
  (>= 2.6.0). Unreadable or outdated versions fail closed. -/
+@@ -180,7 +191,7 @@ def Verdict.sentence (v : Verdict) (f : DeviceFirmware) : String :=
+     s!"{describe f}: too old. Ledger OS older than {floor.text} has a signing randomness flaw. Update it in Ledger's own app, then check again."
+   | .unlisted =>
+     s!"{describe f}: no minimum OS version is listed for this model, so Winnow could not judge its OS. Keep it on Ledger's latest."
+-  | .unreadable => s!"{describe f}: Winnow could not read that version."
++  | .unreadable => s!"{(Model.ofTargetID f.targetID).name}: Winnow could not read that version."
+ 
+ /-- The Bitcoin app verdict in a sentence, for pairing, policy registration, and signing refusals. -/
+ def Verdict.bitcoinAppSentence (v : Verdict) (app : BitcoinApp) : String :=
+@@ -189,7 +200,7 @@ def Verdict.bitcoinAppSentence (v : Verdict) (app : BitcoinApp) : String :=
+   | .outdated floor =>
+     s!"{app.name} app {app.version}: too old. Ledger's Bitcoin app older than {floor.text} can leak Taproot keys when signing. Update the Bitcoin app in Ledger's own app, then try again."
+   | .unlisted | .unreadable =>
+-    s!"{app.name} app {app.version}: Winnow could not read that version. Update the Bitcoin app to {bitcoinAppFloor.text} or later in Ledger's own app, then try again."
++    s!"Winnow could not read the Bitcoin app version. Update the Bitcoin app to {bitcoinAppFloor.text} or later in Ledger's own app, then try again."
+ 
+ end Firmware
+ 
 diff --git a/Lean/Winnow/Ledger/Framing.lean b/Lean/Winnow/Ledger/Framing.lean
 index ee309ee..3c05de0 100644
 --- a/Lean/Winnow/Ledger/Framing.lean
@@ -62,3 +104,48 @@ index ee309ee..3c05de0 100644
    return ({}, some (buffer.extract 0 want))
  
  end BluetoothFraming
+diff --git a/Lean/Winnow/Wallet/SignerRecord.lean b/Lean/Winnow/Wallet/SignerRecord.lean
+index 1b0e92e..a5ea047 100644
+--- a/Lean/Winnow/Wallet/SignerRecord.lean
++++ b/Lean/Winnow/Wallet/SignerRecord.lean
+@@ -71,6 +71,9 @@ structure SignerRecord where
+   /-- A Ledger's firmware as read when its key was (omitted when absent, so a record without one is the
+   record older versions and the Swift app wrote and read). -/
+   firmware : Option SignerFirmware := none
++  /-- Why Winnow stopped trusting this Ledger after an active protocol or cryptographic disagreement
++  (omitted when absent, so existing records and backups are unchanged). -/
++  tampered : Option String := none
+   deriving Inhabited, BEq
+ 
+ namespace SignerRecord
+@@ -79,6 +82,8 @@ namespace SignerRecord
+ def maximumSigners : Nat := 100
+ /-- A whole account's keys as one signer, at most. -/
+ def maximumKeysPerSigner : Nat := 10
++/-- Maximum length of a persisted hardware-integrity fault note. -/
++def maximumTamperedLength : Nat := 256
+ 
+ /-- Seconds between 1970-01-01 and 2001-01-01, for `Date(timeIntervalSince1970:)`. -/
+ def unixEpochOffset : Float := 978_307_200
+@@ -96,7 +101,8 @@ def Kind.ofJV (v : JV) : D Kind := do
+ def toJV (r : SignerRecord) : JV :=
+   obj [("id", some (.str r.id)), ("kind", some (.str r.kind.rawValue)), ("name", some (.str r.name)),
+     ("keys", some (.arr (r.keys.map .str))), ("masterFingerprint", r.masterFingerprint.map (ofInt ·.toNat)),
+-    ("addedAt", some (ofDouble r.addedAt)), ("firmware", r.firmware.map (·.toJV))]
++    ("addedAt", some (ofDouble r.addedAt)), ("firmware", r.firmware.map (·.toJV)),
++    ("tampered", r.tampered.map .str)]
+ 
+ /-- The synthesized decoder, in declaration order. -/
+ def ofJV (v : JV) : D SignerRecord := do
+@@ -108,7 +114,10 @@ def ofJV (v : JV) : D SignerRecord := do
+   let masterFingerprint ← keyIfPresent kvs "masterFingerprint" asUInt32
+   let addedAt ← key kvs "addedAt" asDouble
+   let firmware ← keyIfPresent kvs "firmware" SignerFirmware.ofJV
+-  return { id, kind, name, keys, masterFingerprint, addedAt, firmware }
++  let tampered ← keyIfPresent kvs "tampered" asString
++  unless tampered.all (fun s => !s.isEmpty && s.length ≤ maximumTamperedLength && (kind == .ledger)) do
++    dataCorrupted
++  return { id, kind, name, keys, masterFingerprint, addedAt, firmware, tampered }
+ 
+ def networkRawValue : Tx.BitcoinNetwork → String
+   | .mainnet => "mainnet" | .signet => "signet" | .regtest => "regtest"

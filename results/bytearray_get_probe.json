@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.15.2",
+    "env": {
+      "LEAN_ABORT_ON_PANIC": "1"
+    }
+  },
+  "results": [
+    {
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "version_banner": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "probe": "bytearray_get_bang",
+      "returncode": 0,
+      "aborted": false,
+      "stdout": "val=0",
+      "stderr": ""
+    },
+    {
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "version_banner": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "probe": "bytearray_bracket_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "PANIC at outOfBounds Init.GetElem:18:2: index out of bounds\nbacktrace:\n0   main                                0x000000010084385c _ZN4leanL15print_backtraceEb + 60\n1   main                                0x000000010083ee60 _ZN4leanL15lean_panic_implEPKcmb + 176\n2   main                                0x000000010083ef10 lean_panic_fn_borrowed + 64\n3   main                                0x0000000100754b34 _lean_main + 100\n4   main                                0x0000000100754e94 run_main + 24\n5   main                                0x000000010083e144 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0NS_9allocatorIS2_EEFvvEEclEv + 40\n6   main                                0x000000010083dc38 _ZN4lean7lthread3imp5_mainEPv + 56\n7   libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n8   libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    },
+    {
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "version_banner": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "probe": "bytearray_set_bang",
+      "returncode": 0,
+      "aborted": false,
+      "stdout": "sz=0",
+      "stderr": ""
+    },
+    {
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "version_banner": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "probe": "array_bracket_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "Error: index out of bounds\nbacktrace:\n0   main                                0x0000000102ac7850 _ZN4leanL15print_backtraceEb + 60\n1   main                                0x0000000102ac2da0 _ZN4leanL15lean_panic_implEPKcmb + 176\n2   main                                0x0000000102ac305c lean_array_get_panic + 108\n3   main                                0x00000001029d88bc lean_array_get + 124\n4   main                                0x00000001029d9578 _init_l_main___closed__2 + 76\n5   main                                0x0000000102ac7d04 lean_uint8_once_cold + 144\n6   main                                0x00000001029d9514 lean_uint8_once + 80\n7   main                                0x00000001029d94a4 _init_l_main___closed__3 + 44\n8   main                                0x0000000102ac7c30 lean_obj_once_cold + 144\n9   main                                0x00000001029d8b70 lean_obj_once + 80\n10  main                                0x00000001029d9458 _init_l_main___closed__4 + 44\n11  main                                0x0000000102ac7c30 lean_obj_once_cold + 144\n12  main                                0x00000001029d8b70 lean_obj_once + 80\n13  main                                0x00000001029d8bb4 _init_l_main___closed__5 + 44\n14  main                                0x0000000102ac7c30 lean_obj_once_cold + 144\n15  main                                0x00000001029d8b70 lean_obj_once + 80\n16  main                                0x00000001029d8b00 _lean_main + 44\n17  main                                0x00000001029d8d3c run_main + 24\n18  main                                0x0000000102ac2084 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0NS_9allocatorIS2_EEFvvEEclEv + 40\n19  main                                0x0000000102ac1b78 _ZN4lean7lthread3imp5_mainEPv + 56\n20  libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n21  libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    },
+    {
+      "toolchain": "leanprover/lean4:v4.37.0",
+      "version_banner": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+      "probe": "bytearray_get_bang",
+      "returncode": 0,
+      "aborted": false,
+      "stdout": "val=0",
+      "stderr": ""
+    },
+    {
+      "toolchain": "leanprover/lean4:v4.37.0",
+      "version_banner": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+      "probe": "bytearray_bracket_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "PANIC at outOfBounds Init.GetElem:18:2: index out of bounds\nbacktrace:\n0   main                                0x0000000100f644dc _ZN4leanL15print_backtraceEb + 60\n1   main                                0x0000000100f5f694 _ZN4leanL15lean_panic_implEPKcmb + 224\n2   main                                0x0000000100f5f780 lean_panic_fn_borrowed + 64\n3   main                                0x0000000100e70d54 _lean_main + 100\n4   main                                0x0000000100e710b4 run_main + 24\n5   main                                0x0000000100f5e9f0 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0NS_9allocatorIS2_EEFvvEEclEv + 40\n6   main                                0x0000000100f5e440 _ZN4lean7lthread3imp5_mainEPv + 60\n7   libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n8   libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    },
+    {
+      "toolchain": "leanprover/lean4:v4.37.0",
+      "version_banner": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+      "probe": "bytearray_set_bang",
+      "returncode": 0,
+      "aborted": false,
+      "stdout": "sz=0",
+      "stderr": ""
+    },
+    {
+      "toolchain": "leanprover/lean4:v4.37.0",
+      "version_banner": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+      "probe": "array_bracket_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "Error: index out of bounds\nbacktrace:\n0   main                                0x00000001022cc4d0 _ZN4leanL15print_backtraceEb + 60\n1   main                                0x00000001022c75d4 _ZN4leanL15lean_panic_implEPKcmb + 224\n2   main                                0x00000001022c78cc lean_array_get_panic + 108\n3   main                                0x00000001021d88bc lean_array_get + 124\n4   main                                0x00000001021d9878 _init_l_main___closed__2 + 76\n5   main                                0x00000001022cc984 lean_uint8_once_cold + 144\n6   main                                0x00000001021d9814 lean_uint8_once + 80\n7   main                                0x00000001021d97a4 _init_l_main___closed__3 + 44\n8   main                                0x00000001022cc8b0 lean_obj_once_cold + 144\n9   main                                0x00000001021d8d90 lean_obj_once + 80\n10  main                                0x00000001021d9758 _init_l_main___closed__4 + 44\n11  main                                0x00000001022cc8b0 lean_obj_once_cold + 144\n12  main                                0x00000001021d8d90 lean_obj_once + 80\n13  main                                0x00000001021d8dd4 _init_l_main___closed__5 + 44\n14  main                                0x00000001022cc8b0 lean_obj_once_cold + 144\n15  main                                0x00000001021d8d90 lean_obj_once + 80\n16  main                                0x00000001021d8d20 _lean_main + 44\n17  main                                0x00000001021d8f5c run_main + 24\n18  main                                0x00000001022c6930 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0NS_9allocatorIS2_EEFvvEEclEv + 40\n19  main                                0x00000001022c6380 _ZN4lean7lthread3imp5_mainEPv + 60\n20  libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n21  libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    },
+    {
+      "toolchain": "leanplusplus/lean4:v4.38.0-lnpp.3",
+      "version_banner": "Lean (version 4.38.0-lnpp.3, arm64-apple-darwin27.3.0, commit 3a726320f43ebca1b93894487d33bc5839a5d03f, Release)",
+      "probe": "bytearray_get_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "Error: index out of bounds\nbacktrace:\n0   main                                0x0000000100274f4c _ZN4leanL15print_backtraceEb + 60\n1   main                                0x000000010026fbfc _ZN4leanL15lean_panic_implEPKcmb + 224\n2   main                                0x0000000100274b20 lean_byte_array_get_panic + 28\n3   main                                0x00000001001808ac lean_byte_array_get + 108\n4   main                                0x0000000100181690 _init_l_main___closed__1 + 56\n5   main                                0x0000000100275464 lean_uint8_once_cold + 140\n6   main                                0x0000000100181640 lean_uint8_once + 76\n7   main                                0x00000001001815d4 _init_l_main___closed__2 + 44\n8   main                                0x0000000100275394 lean_obj_once_cold + 140\n9   main                                0x0000000100180d54 lean_obj_once + 76\n10  main                                0x0000000100181588 _init_l_main___closed__3 + 44\n11  main                                0x0000000100275394 lean_obj_once_cold + 140\n12  main                                0x0000000100180d54 lean_obj_once + 76\n13  main                                0x0000000100180d98 _init_l_main___closed__4 + 44\n14  main                                0x0000000100275394 lean_obj_once_cold + 140\n15  main                                0x0000000100180d54 lean_obj_once + 76\n16  main                                0x0000000100180ce8 _lean_main + 44\n17  main                                0x0000000100180f20 run_main + 24\n18  main                                0x000000010026efc8 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0FvvEEclEv + 40\n19  main                                0x000000010026e95c _ZN4lean7lthread3imp5_mainEPv + 60\n20  libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n21  libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    },
+    {
+      "toolchain": "leanplusplus/lean4:v4.38.0-lnpp.3",
+      "version_banner": "Lean (version 4.38.0-lnpp.3, arm64-apple-darwin27.3.0, commit 3a726320f43ebca1b93894487d33bc5839a5d03f, Release)",
+      "probe": "bytearray_bracket_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "PANIC at outOfBounds Init.GetElem:18:2: index out of bounds\nbacktrace:\n0   main                                0x00000001042f50a4 _ZN4leanL15print_backtraceEb + 60\n1   main                                0x00000001042efd7c _ZN4leanL15lean_panic_implEPKcmb + 224\n2   main                                0x00000001042efe64 lean_panic_fn_borrowed + 64\n3   main                                0x0000000104200d2c _lean_main + 100\n4   main                                0x0000000104201088 run_main + 24\n5   main                                0x00000001042ef148 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0FvvEEclEv + 40\n6   main                                0x00000001042eeadc _ZN4lean7lthread3imp5_mainEPv + 60\n7   libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n8   libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    },
+    {
+      "toolchain": "leanplusplus/lean4:v4.38.0-lnpp.3",
+      "version_banner": "Lean (version 4.38.0-lnpp.3, arm64-apple-darwin27.3.0, commit 3a726320f43ebca1b93894487d33bc5839a5d03f, Release)",
+      "probe": "bytearray_set_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "Error: index out of bounds\nbacktrace:\n0   main                                0x00000001027d9118 _ZN4leanL15print_backtraceEb + 60\n1   main                                0x00000001027d3bfc _ZN4leanL15lean_panic_implEPKcmb + 224\n2   main                                0x00000001027d8b70 lean_byte_array_set_panic + 108\n3   main                                0x00000001026e48b8 lean_byte_array_set + 120\n4   main                                0x00000001026e5664 _init_l_main___closed__1 + 68\n5   main                                0x00000001027d9560 lean_obj_once_cold + 140\n6   main                                0x00000001026e4d60 lean_obj_once + 76\n7   main                                0x00000001026e5600 _init_l_main___closed__2 + 44\n8   main                                0x00000001027d9560 lean_obj_once_cold + 140\n9   main                                0x00000001026e4d60 lean_obj_once + 76\n10  main                                0x00000001026e55b4 _init_l_main___closed__3 + 44\n11  main                                0x00000001027d9560 lean_obj_once_cold + 140\n12  main                                0x00000001026e4d60 lean_obj_once + 76\n13  main                                0x00000001026e4da4 _init_l_main___closed__4 + 44\n14  main                                0x00000001027d9560 lean_obj_once_cold + 140\n15  main                                0x00000001026e4d60 lean_obj_once + 76\n16  main                                0x00000001026e4cf4 _lean_main + 44\n17  main                                0x00000001026e4f2c run_main + 24\n18  main                                0x00000001027d2fc8 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0FvvEEclEv + 40\n19  main                                0x00000001027d295c _ZN4lean7lthread3imp5_mainEPv + 60\n20  libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n21  libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    },
+    {
+      "toolchain": "leanplusplus/lean4:v4.38.0-lnpp.3",
+      "version_banner": "Lean (version 4.38.0-lnpp.3, arm64-apple-darwin27.3.0, commit 3a726320f43ebca1b93894487d33bc5839a5d03f, Release)",
+      "probe": "array_bracket_bang",
+      "returncode": -6,
+      "aborted": true,
+      "stdout": "",
+      "stderr": "Error: index out of bounds\nbacktrace:\n0   main                                0x00000001004e5098 _ZN4leanL15print_backtraceEb + 60\n1   main                                0x00000001004dfcbc _ZN4leanL15lean_panic_implEPKcmb + 224\n2   main                                0x00000001004dffb0 lean_array_get_panic + 108\n3   main                                0x00000001003f08bc lean_array_get + 124\n4   main                                0x00000001003f17f0 _init_l_main___closed__2 + 76\n5   main                                0x00000001004e55b0 lean_uint8_once_cold + 140\n6   main                                0x00000001003f178c lean_uint8_once + 76\n7   main                                0x00000001003f1720 _init_l_main___closed__3 + 44\n8   main                                0x00000001004e54e0 lean_obj_once_cold + 140\n9   main                                0x00000001003f0d64 lean_obj_once + 76\n10  main                                0x00000001003f16d4 _init_l_main___closed__4 + 44\n11  main                                0x00000001004e54e0 lean_obj_once_cold + 140\n12  main                                0x00000001003f0d64 lean_obj_once + 76\n13  main                                0x00000001003f0da8 _init_l_main___closed__5 + 44\n14  main                                0x00000001004e54e0 lean_obj_once_cold + 140\n15  main                                0x00000001003f0d64 lean_obj_once + 76\n16  main                                0x00000001003f0cf8 _lean_main + 44\n17  main                                0x00000001003f0f30 run_main + 24\n18  main                                0x00000001004df088 _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0FvvEEclEv + 40\n19  main                                0x00000001004dea1c _ZN4lean7lthread3imp5_mainEPv + 60\n20  libsystem_pthread.dylib             0x000000019ae81ce4 _pthread_start + 136\n21  libsystem_pthread.dylib             0x000000019ae7ccd0 thread_start + 8"
+    }
+  ]
+}

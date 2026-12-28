@@ -1,5 +1,6 @@
-# Stock upstream Lean 4 (leanprover/lean4:v4.35.0) native arm64/amd64 configuration against
+# Stock upstream Lean 4 (leanprover/lean4:v4.35.0) native linux/arm64 configuration against
 # winnowwallet/winnow-lean tag v0.9.45 (commit 6d469cff12a9db29738c9d3e0a37cb453359392a).
+# (Change [docker] platform to "linux/amd64" on x86_64 Linux hosts.)
 #
 # Required harness revision: commit 4c52a02 (later harness revisions reference post-v0.9.46
 # hardening APIs not present in v0.9.45).

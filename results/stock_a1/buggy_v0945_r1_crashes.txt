@@ -1,0 +1,7 @@
+2 unique crashes in 'buggy_v0945_r1':
+  c1   x20    check failed: Reassembler accepted zero-payload continuation frame without advancing buffer  in ledger_reassembler_feed
+         example (5 calls): .stitch/campaigns/buggy_v0945_r1/w0/crashes/0603fc3386e28540.stp
+  c2   x20    check failed: readFirmware accepted OS version that SignerFirmware.ofJV refuses  in ledger_firmware_handshake
+         example (2 calls): .stitch/campaigns/buggy_v0945_r1/w2/crashes/657d03ddfbcdd885.stp
+next: stitch exec <id> --trace | stitch minimize <id> | stitch repro <id> | stitch bisect <id>
+[stitch] rerunning 40 new crash programs of 'buggy_v0945_r1' to group them (timeouts take their full timeout; slower while a campaign runs)

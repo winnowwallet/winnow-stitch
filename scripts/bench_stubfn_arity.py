@@ -1,27 +1,36 @@
 #!/usr/bin/env python3
 """Synthetic StubFn arity benchmark on stock leanprover/lean4:v4.35.0 and v4.37.0.
 
-Measures mixed-type stubs (cycling Between, Bool, Pick, Flags, UInt32 — matching real harness
-endpoints) and homogeneous Between stubs across k in [1, 2, 4, 6, 8, 10] for six variants:
-  1. original_inline_readers: two recursive StubFn.run calls + readers inlined inside Arg.make
-  2. two_calls_noinline:      two recursive StubFn.run calls + @[noinline] readers
-  3. one_call_multitest:      one recursive StubFn.run call, testing isObject separately per cursor (STILL O(2^k)!)
-  4. one_call_tuple:          one recursive StubFn.run call, testing isObject ONCE into a tuple (O(k))
-  5. noinline_helpers:        one recursive StubFn.run call via @[noinline] stepArgIdx + @[noinline] readers (Stitch/Basic.lean)
-  6. inline_isobject:         @[inline] ArgSpec.isObject + @[inline] Arg.spec (compile-time folding) + @[noinline] readers
+Measures mixed-scalar stubs (cycling Between, Bool, Pick, Flags, UInt32 — matching real harness
+endpoints) and homogeneous Between stubs across k in [1, 2, 4, 6, 8, 10] for 12 variants that
+isolate the exact compiled call-site cause of Lean's exponential-like generated-C blowup, plus
+high-arity heartbeat-limit checks (k=11..14, k=24) and an `attribute [inline] Arg.spec` no-op check.
 """
-import json, os, platform, subprocess, tempfile, time
+import hashlib, json, os, platform, subprocess, tempfile, time
 
+ELAN_HOME = os.environ.get("ELAN_HOME", os.path.expanduser("~/.elan"))
 TOOLCHAINS = [
-    ("leanprover/lean4:v4.35.0", os.path.expanduser("~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean")),
-    ("leanprover/lean4:v4.37.0", os.path.expanduser("~/.elan/toolchains/leanprover--lean4---v4.37.0/bin/lean")),
+    ("leanprover/lean4:v4.35.0", os.path.join(ELAN_HOME, "toolchains", "leanprover--lean4---v4.35.0", "bin", "lean")),
+    ("leanprover/lean4:v4.37.0", os.path.join(ELAN_HOME, "toolchains", "leanprover--lean4---v4.37.0", "bin", "lean")),
 ]
 OUT_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "results", "stubfn_arity_stock.json")
 
+INLINE_READER_VARIANTS = {
+    "original_inline_readers",
+    "one_call_multitest",
+    "one_call_let_after_bound_fx",
+    "one_call_let_after",
+    "one_call_three_tests_before",
+    "one_call_pair_after",
+    "one_call_tuple",
+    "one_call_multitest_small0",
+    "two_calls_inline_isobject_only",
+}
+
 def make_lib(variant: str) -> str:
-    isobj_attr = "@[inline] " if variant == "inline_isobject" else ""
+    isobj_attr = "@[inline] " if variant in ("inline_isobject", "inline_isobject_no_argspec", "two_calls_inline_isobject_only") else ""
     spec_attr = "attribute [inline] Arg.spec\n" if variant == "inline_isobject" else ""
-    inline_readers = variant in ("original_inline_readers", "one_call_multitest", "one_call_tuple")
+    inline_readers = variant in INLINE_READER_VARIANTS
 
     base = f"""
 inductive Stop where
@@ -151,7 +160,7 @@ instance : Arg UInt32 where
   make c idx := readU32 c idx
 """
 
-    if variant in ("original_inline_readers", "two_calls_noinline"):
+    if variant in ("original_inline_readers", "two_calls_noinline", "two_calls_inline_isobject_only"):
         step = """
 instance [Arg a] [StubFn phi] : StubFn (a → phi) where
   specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
@@ -171,6 +180,61 @@ instance [Arg a] [StubFn phi] : StubFn (a → phi) where
     let isObj := (Arg.spec (a := a)).isObject
     let x ← Arg.make (a := a) c (if isObj then o else p)
     StubFn.run (f x) c (if isObj then o + 1 else o) (if isObj then p else p + 1)
+"""
+    elif variant == "one_call_multitest_small0":
+        step = """
+set_option compiler.small 0 in
+instance [Arg a] [StubFn phi] : StubFn (a → phi) where
+  specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
+  run f c o p := do
+    let isObj := (Arg.spec (a := a)).isObject
+    let x ← Arg.make (a := a) c (if isObj then o else p)
+    StubFn.run (f x) c (if isObj then o + 1 else o) (if isObj then p else p + 1)
+"""
+    elif variant == "one_call_let_after_bound_fx":
+        step = """
+instance [Arg a] [StubFn phi] : StubFn (a → phi) where
+  specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
+  run f c o p := do
+    let isObj := (Arg.spec (a := a)).isObject
+    let x ← Arg.make (a := a) c (if isObj then o else p)
+    let k := StubFn.run (f x)
+    let o' := if isObj then o + 1 else o
+    let p' := if isObj then p else p + 1
+    k c o' p'
+"""
+    elif variant == "one_call_let_after":
+        step = """
+instance [Arg a] [StubFn phi] : StubFn (a → phi) where
+  specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
+  run f c o p := do
+    let isObj := (Arg.spec (a := a)).isObject
+    let x ← Arg.make (a := a) c (if isObj then o else p)
+    let o' := if isObj then o + 1 else o
+    let p' := if isObj then p else p + 1
+    StubFn.run (f x) c o' p'
+"""
+    elif variant == "one_call_three_tests_before":
+        step = """
+instance [Arg a] [StubFn phi] : StubFn (a → phi) where
+  specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
+  run f c o p := do
+    let isObj := (Arg.spec (a := a)).isObject
+    let idx := if isObj then o else p
+    let o' := if isObj then o + 1 else o
+    let p' := if isObj then p else p + 1
+    let x ← Arg.make (a := a) c idx
+    StubFn.run (f x) c o' p'
+"""
+    elif variant == "one_call_pair_after":
+        step = """
+instance [Arg a] [StubFn phi] : StubFn (a → phi) where
+  specs := #[Arg.spec (a := a)] ++ StubFn.specs (phi := phi)
+  run f c o p := do
+    let isObj := (Arg.spec (a := a)).isObject
+    let x ← Arg.make (a := a) c (if isObj then o else p)
+    let (o', p') := if isObj then (o + 1, p) else (o, p + 1)
+    StubFn.run (f x) c o' p'
 """
     elif variant == "one_call_tuple":
         step = """
@@ -194,7 +258,7 @@ instance [Arg a] [StubFn phi] : StubFn (a → phi) where
     let x ← Arg.make (a := a) c idx
     StubFn.run (f x) c o' p'
 """
-    elif variant == "inline_isobject":
+    elif variant in ("inline_isobject", "inline_isobject_no_argspec"):
         step = """
 @[inline] def stepArgIdx (isObj : Bool) (o p : UInt32) : UInt32 × UInt32 × UInt32 :=
   if isObj then (o, o + 1, p) else (p, o, p + 1)
@@ -206,6 +270,8 @@ instance [Arg a] [StubFn phi] : StubFn (a → phi) where
     let x ← Arg.make (a := a) c idx
     StubFn.run (f x) c o' p'
 """
+    else:
+        raise ValueError(f"Unknown variant: {variant}")
     return base + readers + step
 
 MIXED_TYPES = [
@@ -252,19 +318,40 @@ variants = [
     "original_inline_readers",
     "two_calls_noinline",
     "one_call_multitest",
+    "one_call_let_after_bound_fx",
+    "one_call_let_after",
+    "one_call_three_tests_before",
+    "one_call_pair_after",
     "one_call_tuple",
+    "one_call_multitest_small0",
+    "two_calls_inline_isobject_only",
     "noinline_helpers",
     "inline_isobject",
+    "inline_isobject_no_argspec",
 ]
 arities = [1, 2, 4, 6, 8, 10]
+heartbeat_probes = [
+    ("original_inline_readers", [11, 12]),
+    ("one_call_multitest", [11, 12]),
+    ("two_calls_noinline", [11, 12]),
+    ("two_calls_inline_isobject_only", [12, 13, 14]),
+    ("one_call_let_after", [24]),
+    ("one_call_tuple", [24]),
+    ("noinline_helpers", [24]),
+]
+
 rows = []
+hb_rows = []
+c_hashes = {}
 
 with tempfile.TemporaryDirectory() as tmp:
     for tc_name, tc_bin in TOOLCHAINS:
-        print(f"=== {tc_name} ===")
+        print(f"=== {tc_name} ===", flush=True)
+        vdirs = {}
         for v in variants:
             vdir = os.path.join(tmp, tc_name.replace("/", "_").replace(":", "_"), v)
             os.makedirs(vdir, exist_ok=True)
+            vdirs[v] = vdir
             lib_lean = os.path.join(vdir, "MLib.lean")
             lib_olean = os.path.join(vdir, "MLib.olean")
             lib_c = os.path.join(vdir, "MLib.c")
@@ -273,7 +360,11 @@ with tempfile.TemporaryDirectory() as tmp:
             env = os.environ.copy()
             env["LEAN_PATH"] = vdir
             subprocess.run([tc_bin, "-R", vdir, lib_lean, "-o", lib_olean, "-c", lib_c], check=True, env=env, cwd=vdir)
-            for shape in ("mixed", "homogeneous"):
+            shapes = ("mixed", "homogeneous") if v in (
+                "original_inline_readers", "two_calls_noinline", "one_call_multitest",
+                "one_call_tuple", "noinline_helpers", "inline_isobject", "inline_isobject_no_argspec"
+            ) else ("mixed",)
+            for shape in shapes:
                 for k in arities:
                     h_lean = os.path.join(vdir, f"H_{shape}_{k}.lean")
                     h_olean = os.path.join(vdir, f"H_{shape}_{k}.olean")
@@ -283,21 +374,58 @@ with tempfile.TemporaryDirectory() as tmp:
                     t0 = time.monotonic()
                     subprocess.run([tc_bin, "-R", vdir, h_lean, "-o", h_olean, "-c", h_c], check=True, env=env, cwd=vdir)
                     dt = round(time.monotonic() - t0, 3)
-                    with open(h_c) as f:
-                        txt = f.read()
+                    with open(h_c, "rb") as f:
+                        raw = f.read()
+                    txt = raw.decode()
+                    hsh = hashlib.sha256(raw).hexdigest()
+                    c_hashes[(tc_name, v, shape, k)] = hsh
                     rec = {
                         "toolchain": tc_name,
                         "shape": shape,
                         "variant": v,
                         "k": k,
-                        "c_bytes": len(txt.encode()),
+                        "c_bytes": len(raw),
                         "c_lines": txt.count("\n"),
                         "worst_fn_lines": worst_fn_lines(txt),
                         "compile_s": dt,
                     }
                     rows.append(rec)
-                    if shape == "mixed":
-                        print(f"  {shape:11s} {v:23s} k={k:2d}  c_lines={rec['c_lines']:7d}  worst_fn={rec['worst_fn_lines']:7d}  {dt:.2f}s", flush=True)
+                    if shape == "mixed" and k in (2, 6, 10):
+                        print(f"  {v:30s} k={k:2d}  c_lines={rec['c_lines']:7d}  worst_fn={rec['worst_fn_lines']:7d}  {dt:.2f}s", flush=True)
+
+        print(f"--- Heartbeat / high-arity checks ({tc_name}) ---", flush=True)
+        for v, ks in heartbeat_probes:
+            vdir = vdirs[v]
+            env = os.environ.copy()
+            env["LEAN_PATH"] = vdir
+            for k in ks:
+                h_lean = os.path.join(vdir, f"H_hb_{k}.lean")
+                h_olean = os.path.join(vdir, f"H_hb_{k}.olean")
+                h_c = os.path.join(vdir, f"H_hb_{k}.c")
+                with open(h_lean, "w") as f:
+                    f.write(make_harness(k, "mixed"))
+                t0 = time.monotonic()
+                p = subprocess.run([tc_bin, "-R", vdir, h_lean, "-o", h_olean, "-c", h_c],
+                                   env=env, cwd=vdir, capture_output=True, text=True)
+                dt = round(time.monotonic() - t0, 3)
+                ok = p.returncode == 0
+                c_lines = open(h_c).read().count("\n") if ok and os.path.exists(h_c) else None
+                err = (p.stderr or p.stdout).strip().splitlines()[:3] if not ok else []
+                hb_rows.append({
+                    "toolchain": tc_name, "variant": v, "k": k, "ok": ok,
+                    "c_lines": c_lines, "compile_s": dt, "error_head": err,
+                })
+                print(f"  hb {v:30s} k={k:2d}  ok={str(ok):5s}  c_lines={str(c_lines):8s}  {dt:.2f}s  {err[:1]}", flush=True)
+
+# Verify attribute [inline] Arg.spec no-op
+argspec_checked = 0
+argspec_identical = 0
+for tc_name, _ in TOOLCHAINS:
+    for shape in ("mixed", "homogeneous"):
+        for k in arities:
+            argspec_checked += 1
+            if c_hashes[(tc_name, "inline_isobject", shape, k)] == c_hashes[(tc_name, "inline_isobject_no_argspec", shape, k)]:
+                argspec_identical += 1
 
 payload = {
     "meta": {
@@ -305,9 +433,12 @@ payload = {
         "machine": platform.machine(),
         "python": platform.python_version(),
         "toolchains": [t[0] for t in TOOLCHAINS],
+        "argspec_inline_noop": {"checked": argspec_checked, "byte_identical": argspec_identical},
     },
     "results": rows,
+    "heartbeat_probes": hb_rows,
 }
 with open(OUT_JSON, "w") as f:
     json.dump(payload, f, indent=2)
+print(f"Arg.spec [inline] no-op: {argspec_identical}/{argspec_checked} byte-identical")
 print("Saved:", OUT_JSON)

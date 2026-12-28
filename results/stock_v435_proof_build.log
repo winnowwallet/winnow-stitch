@@ -1,86 +1,85 @@
 # Standalone stock-Lean v4.35.0 proof verification log
-# Date (UTC): 2026-12-27T19:19:28Z
+# Date (UTC): 2026-12-28T00:08:42Z
 # Host platform: Darwin 27.3.0 arm64
 # Toolchain: leanprover/lean4:v4.35.0
 # Base wallet revision (v0.9.45): 6d469cff12a9db29738c9d3e0a37cb453359392a
-# Overlay source revision (ledger-integrity-hardening): 10e886e6334069f6ee3fe2650ed947cb9445e546
+# Overlay source revision (ledger-integrity-hardening): 1ab1386c8d38354ddc753edbdb6607d772a12ecf
 # Overlaid files (SHA-256):
-#   245484979e66061cd332c47637af32b4c7886378d15e1cec74fed528b7ce838a  Lean/Winnow/Ledger/Firmware.lean
+#   51417c2134649545f92e8aa2a30d245a0f7d94270637a1d6c8113d2957bc2ea9  Lean/Winnow/Ledger/Firmware.lean
 #   54e4815c459e5864bcd53a28399ebbda20143e7483cfbb69823f0f16ed9c2bff  Lean/Winnow/Ledger/Framing.lean
 #   cbbaf74f817b69a574892e0f1be9be9767c3f5584c0556ef268d56fd24aabede  Lean/Winnow/Wallet/SignerRecord.lean
 #   4c5949185b541481756016f794670e7aef0dc14221f6b756f9cf2e0e384b4d27  Lean/Winnow/Proofs/LedgerSeamProofs.lean
 
 ## Step 1: lake build Winnow.Proofs.LedgerSeamProofs
-✔ [2/62] Built Secp.Bytes (286ms)
-✔ [3/62] Built Winnow.Text.UTF8 (305ms)
-✔ [4/62] Built SecpCt.Word (304ms)
-✔ [5/62] Built Winnow.Keys.BIP39Wordlist (256ms)
-✔ [6/62] Built Winnow.Keys.UnicodeData (255ms)
-⚠ [7/62] Built Winnow.Wallet.SwiftDouble (375ms)
+✔ [2/62] Built Secp.Bytes (1.3s)
+✔ [3/62] Built Winnow.Text.UTF8 (1.3s)
+✔ [4/62] Built SecpCt.Word (1.3s)
+✔ [5/62] Built Winnow.Keys.BIP39Wordlist (1.2s)
+✔ [6/62] Built Winnow.Keys.UnicodeData (1.2s)
+⚠ [7/62] Built Winnow.Wallet.SwiftDouble (1.4s)
 warning: Winnow/Wallet/SwiftDouble.lean:118:6: Variable name `h` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _h
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [8/62] Built Winnow.Bytes (255ms)
-✔ [9/62] Built Secp.Sha256 (304ms)
-✔ [10/62] Built SecpCt.Field (263ms)
-✔ [11/62] Built Winnow.Wallet.CharactersData (529ms)
-✔ [12/62] Built SecpCt.Scalar (326ms)
-✔ [13/62] Built Winnow.Ledger.APDU (356ms)
-✔ [14/62] Built Winnow.Crypto.Sha2 (343ms)
-✔ [15/62] Built Winnow.Crypto.SipHash (323ms)
-✔ [16/62] Built Winnow.Crypto.Bech32 (406ms)
-✔ [17/62] Built Winnow.Crypto.AES (386ms)
-✔ [18/62] Built Winnow.Tx.Wire (380ms)
-✔ [19/62] Built SecpCt.Point (262ms)
-✔ [20/62] Built Winnow.Tx.Base64 (367ms)
-✔ [21/62] Built Winnow.Wallet.Characters (360ms)
-✔ [22/62] Built Winnow.Crypto.Base58 (313ms)
-✔ [23/62] Built SecpCt.Schnorr (298ms)
-✔ [24/62] Built Winnow.Tx.Script (318ms)
-✔ [25/62] Built Winnow.Crypto.Ripemd160 (357ms)
-✔ [26/62] Built Winnow.Crypto.AESGCM (363ms)
-✔ [27/62] Built Winnow.Keys.Unicode (389ms)
-✔ [28/62] Built Winnow.Ledger.Framing (373ms)
-✔ [29/62] Built Winnow.Crypto (177ms)
-✔ [30/62] Built SecpCt.Keys (217ms)
-✔ [31/62] Built Winnow.Wallet.SwiftJSON (492ms)
-✔ [32/62] Built Winnow.Tx.Multisig (273ms)
-✔ [33/62] Built Winnow.Keys.KeyStore (318ms)
-✔ [34/62] Built Winnow.Tx.Transaction (278ms)
-✔ [35/62] Built Winnow.Tx.Taproot (234ms)
-✔ [36/62] Built Winnow.Tx.AddressDecoder (282ms)
-✔ [37/62] Built Winnow.Keys.Secp256k1 (260ms)
-✔ [38/62] Built Winnow.Keys.BIP39 (301ms)
-✔ [39/62] Built Winnow.Tx.SighashBIP341 (256ms)
-✔ [40/62] Built Winnow.Tx.TransactionBuilder (240ms)
-✔ [41/62] Built Winnow.Keys.Taproot (236ms)
-✔ [42/62] Built Winnow.Keys.BIP32 (291ms)
-✔ [43/62] Built Winnow.Keys.BIP86 (188ms)
-✔ [44/62] Built Winnow.Keys.SilentPayments (397ms)
-✔ [45/62] Built Winnow.Tx.PSBT (516ms)
-⚠ [46/62] Built Winnow.Wallet.Descriptor (538ms)
+✔ [8/62] Built Winnow.Wallet.CharactersData (1.5s)
+✔ [9/62] Built Winnow.Bytes (295ms)
+✔ [10/62] Built Secp.Sha256 (341ms)
+✔ [11/62] Built SecpCt.Field (295ms)
+✔ [12/62] Built SecpCt.Scalar (353ms)
+✔ [13/62] Built Winnow.Crypto.SipHash (353ms)
+✔ [14/62] Built Winnow.Wallet.Characters (352ms)
+✔ [15/62] Built Winnow.Ledger.APDU (395ms)
+✔ [16/62] Built Winnow.Crypto.Sha2 (383ms)
+✔ [17/62] Built Winnow.Crypto.Bech32 (445ms)
+✔ [18/62] Built Winnow.Crypto.AES (425ms)
+✔ [19/62] Built Winnow.Tx.Wire (416ms)
+✔ [20/62] Built SecpCt.Point (312ms)
+✔ [21/62] Built Winnow.Tx.Base64 (407ms)
+✔ [22/62] Built Winnow.Crypto.Base58 (336ms)
+✔ [23/62] Built SecpCt.Schnorr (319ms)
+✔ [24/62] Built Winnow.Tx.Script (328ms)
+✔ [25/62] Built Winnow.Crypto.Ripemd160 (390ms)
+✔ [26/62] Built Winnow.Crypto.AESGCM (388ms)
+✔ [27/62] Built Winnow.Ledger.Framing (418ms)
+✔ [28/62] Built SecpCt.Keys (276ms)
+✔ [29/62] Built Winnow.Wallet.SwiftJSON (553ms)
+✔ [30/62] Built Winnow.Crypto (198ms)
+✔ [31/62] Built Winnow.Tx.Multisig (335ms)
+✔ [32/62] Built Winnow.Keys.Unicode (723ms)
+✔ [33/62] Built Winnow.Tx.Taproot (287ms)
+✔ [34/62] Built Winnow.Tx.Transaction (343ms)
+✔ [35/62] Built Winnow.Tx.AddressDecoder (347ms)
+✔ [36/62] Built Winnow.Keys.Secp256k1 (324ms)
+✔ [37/62] Built Winnow.Keys.BIP39 (374ms)
+✔ [38/62] Built Winnow.Keys.KeyStore (411ms)
+✔ [39/62] Built Winnow.Keys.Taproot (271ms)
+✔ [40/62] Built Winnow.Tx.SighashBIP341 (283ms)
+✔ [41/62] Built Winnow.Tx.TransactionBuilder (265ms)
+✔ [42/62] Built Winnow.Keys.BIP32 (330ms)
+✔ [43/62] Built Winnow.Keys.BIP86 (207ms)
+✔ [44/62] Built Winnow.Keys.SilentPayments (436ms)
+✔ [45/62] Built Winnow.Tx.PSBT (596ms)
+✔ [46/62] Built Winnow.Keys.SilentPaymentPairing (290ms)
+⚠ [47/62] Built Winnow.Wallet.Descriptor (617ms)
 warning: Winnow/Wallet/Descriptor.lean:151:8: Variable name `h` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _h
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [47/62] Built Winnow.Keys.SilentPaymentPairing (257ms)
-✔ [48/62] Built Winnow.Ledger.Merkle (204ms)
-✔ [49/62] Built Winnow.Keys (207ms)
-✔ [50/62] Built Winnow.Wallet.Signer (217ms)
-⚠ [51/62] Built Winnow.Wallet.Types (547ms)
+✔ [48/62] Built Winnow.Ledger.Merkle (231ms)
+✔ [49/62] Built Winnow.Keys (213ms)
+✔ [50/62] Built Winnow.Wallet.Signer (235ms)
+⚠ [51/62] Built Winnow.Wallet.Types (589ms)
 warning: Winnow/Wallet/Types.lean:407:6: Variable name `h` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _h
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [52/62] Built Winnow.Wallet.CoinSelection (331ms)
-⚠ [53/62] Built Winnow.Wallet.PSBTRoles (413ms)
+⚠ [52/62] Built Winnow.Wallet.PSBTRoles (487ms)
 warning: Winnow/Wallet/PSBTRoles.lean:212:6: Variable name `h` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -99,15 +98,16 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _h
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [54/62] Built Winnow.Wallet.MultisigSpendRecords (267ms)
-✔ [55/62] Built Winnow.Wallet.SpendReview (765ms)
-✔ [56/62] Built Winnow.Wallet.MultisigAccount (347ms)
-✔ [57/62] Built Winnow.Ledger.WalletPolicy (282ms)
-✔ [58/62] Built Winnow.Wallet.SignerRecord (269ms)
-✔ [59/62] Built Winnow.Ledger.ClientCommands (257ms)
-✔ [60/62] Built Winnow.Ledger.Client (265ms)
-✔ [61/62] Built Winnow.Ledger.Firmware (305ms)
-✔ [62/62] Built Winnow.Proofs.LedgerSeamProofs (2.6s)
+✔ [53/62] Built Winnow.Wallet.MultisigSpendRecords (297ms)
+✔ [54/62] Built Winnow.Wallet.CoinSelection (372ms)
+✔ [55/62] Built Winnow.Wallet.SpendReview (853ms)
+✔ [56/62] Built Winnow.Wallet.MultisigAccount (390ms)
+✔ [57/62] Built Winnow.Ledger.WalletPolicy (305ms)
+✔ [58/62] Built Winnow.Wallet.SignerRecord (292ms)
+✔ [59/62] Built Winnow.Ledger.ClientCommands (282ms)
+✔ [60/62] Built Winnow.Ledger.Client (303ms)
+✔ [61/62] Built Winnow.Ledger.Firmware (344ms)
+✔ [62/62] Built Winnow.Proofs.LedgerSeamProofs (2.9s)
 Build completed successfully (62 jobs).
 
 ## Step 2: Verbatim check script fed to lake env lean --stdin
